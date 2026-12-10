@@ -155,13 +155,13 @@ button:disabled{cursor:default}
 .chip.on{background:var(--accent);color:var(--on-accent)}
 .step{display:flex;gap:4px;padding-right:16px;flex:none}
 .step button{width:38px;height:48px;border-radius:12px;border:1px solid var(--line);font-size:22px;font-weight:600}
-.kg-btn{
+.num-btn{
   flex:1;height:48px;margin-right:16px;border-radius:12px;border:2px solid var(--accent);
   display:flex;align-items:center;justify-content:space-between;padding:0 14px;
   font-size:20px;font-weight:800;background:var(--surface);
 }
-.kg-btn .hint{font-size:14px;font-weight:700;color:var(--accent)}
-.kg-btn.empty .val{color:var(--muted);font-weight:600;font-size:17px}
+.num-btn .hint{font-size:14px;font-weight:700;color:var(--accent)}
+.num-btn.empty .val{color:var(--muted);font-weight:600;font-size:17px}
 /* 지난번 기록 */
 .last-line{margin:-4px 16px 8px;font-size:14px;font-weight:600;color:var(--muted);line-height:1.45;word-break:keep-all}
 .last-line b{color:var(--ink);font-weight:700}
@@ -271,7 +271,15 @@ button:disabled{cursor:default}
 }
 .day.blank{visibility:hidden}
 .day .meta{position:absolute;bottom:5px;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:2px;font-size:11px;font-weight:700}
-.day .sets{opacity:.85}
+/* 세트 수는 날짜 숫자와 헷갈리지 않게 흰 배지로 */
+.day .sets,.sets-sample{display:inline-block;min-width:20px;padding:1px 5px;border-radius:9px;background:var(--surface);color:var(--accent);
+  border:1.5px solid var(--accent);font-size:11px;font-weight:800;line-height:1.25;text-align:center}
+/* 아주 좁은 폰(320px)에서는 PT·세트 배지를 조금 작게 해서 칸 안에 들어가게 */
+@media (max-width:360px){
+  .day .meta{gap:1px}
+  .day .sets{min-width:0;padding:0 3px;border-width:1px}
+  .day .pt{padding:1px 2px;font-size:8px}
+}
 .day .cd{position:absolute;top:4px;right:4px;width:7px;height:7px;border-radius:4px;background:var(--hi);box-shadow:0 0 0 1.5px var(--surface)}
 .day.l1{background:color-mix(in srgb,var(--accent) 22%,var(--surface))}
 .day.l2{background:color-mix(in srgb,var(--accent) 52%,var(--surface))}
@@ -422,9 +430,12 @@ button:disabled{cursor:default}
   <div class="pickers">
     <div class="picker">
       <span class="picker-label">kg</span>
-      <button class="kg-btn" id="kgBtn"><span class="val"></span><span class="hint">숫자패드</span></button>
+      <button class="num-btn" id="kgBtn"><span class="val"></span><span class="hint">숫자패드</span></button>
     </div>
-    <div class="picker" id="eaPicker"></div>
+    <div class="picker">
+      <span class="picker-label">ea</span>
+      <button class="num-btn" id="eaBtn"><span class="val"></span><span class="hint">숫자패드</span></button>
+    </div>
     <div class="picker" id="setPicker"></div>
   </div>
   <div class="sheet-actions">
@@ -522,9 +533,7 @@ button:disabled{cursor:default}
 const CATEGORIES   = ['하체','힙','등','가슴','어깨·팔','전신','유산소','기타'];
 const CARDIO_CAT   = '유산소';
 const STRENGTH_CATS = CATEGORIES.filter(c => c !== CARDIO_CAT);
-const EA_PRESETS   = [5,6,8,10,12,15,16,20,25,30];
 const SET_PRESETS  = [1,2,3,4,5];
-const KG_ADJ       = [0.5, 1, 2.5, 5];        // 숫자패드 조절 버튼 (0.5는 꼭 있어야 함)
 const SPEED_ADJ    = [0.1, 0.5, 1];
 const INT_ADJ      = [1, 5];
 const MAX_SEGMENTS = 3;
@@ -643,7 +652,8 @@ const DOW = '일월화수목금토';
 const fmtMD = s => { const d = parseYmd(s); return `${d.getMonth()+1}월 ${d.getDate()}일 (${DOW[d.getDay()]})`; };
 const fmtTime = iso => new Date(iso).toLocaleTimeString('ko-KR', { hour:'numeric', minute:'2-digit' });
 const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
-const mondayOf = d => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); return addDays(x, -((x.getDay() + 6) % 7)); };
+// 캘린더는 일요일부터 시작해요 (일 월 화 수 목 금 토)
+const weekStartOf = d => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); return addDays(x, -x.getDay()); };
 const daysBetween = (a, b) => Math.round((parseYmd(b) - parseYmd(a)) / 864e5);
 const startMs = s => Date.parse(s.startedAt) || 0;   // 저장 형식(Z, +09:00)이 섞여도 시각으로 비교
 
@@ -974,6 +984,9 @@ function renderStrength(centerChips){
   const kb = $('kgBtn');
   kb.classList.toggle('empty', r.kg == null);
   kb.querySelector('.val').textContent = r.kg == null ? '무게 입력' : kgText(r);
+  const eb = $('eaBtn');
+  eb.classList.toggle('empty', r.ea == null);
+  eb.querySelector('.val').textContent = r.ea == null ? '횟수 입력' : `${r.ea}ea`;
   document.querySelectorAll('#logSheet .chip[data-field]').forEach(c => {
     c.classList.toggle('on', String(r[c.dataset.field]) === c.dataset.val);
   });
@@ -1044,12 +1057,21 @@ $('kgBtn').onclick = () => {
              : prev && typeof prev.kg === 'number' ? !!prev.side
              : lastRows.length ? !!lastRows[0].side : false;
   openPad({
-    title:`${it.name} 무게`, value:r.kg, unit:'kg', adj:KG_ADJ, specials:['맨몸','빈바'], side,
+    title:`${it.name} 무게`, value:r.kg, unit:'kg', specials:['맨몸','빈바'], side,
     onDone: (v, sd) => {
       r.kg = v;
       if (typeof v === 'number' && sd) r.side = true; else delete r.side;
       renderStrength(false);
     }
+  });
+};
+$('eaBtn').onclick = () => {
+  const it = itemOf(activeItemId);
+  const r = it && it.rows[activeRow];
+  if (!r) return;
+  openPad({
+    title:`${it.name} 횟수`, value:r.ea, unit:'ea', decimals:0,
+    onDone: v => { r.ea = typeof v === 'number' ? v : null; renderStrength(false); }
   });
 };
 $('addRowBtn').onclick = () => {
@@ -1068,10 +1090,12 @@ function openPad(o){
   pad = { ...o, buf: o.value == null ? '' : (typeof o.value === 'number' ? fmtNum(o.value) : String(o.value)), fresh:true, decimals:o.decimals ?? 1,
           side: !!o.side, hasSide: o.side !== undefined };
   $('padTitle').textContent = o.title;
+  const adj = o.adj || [];
+  $('padAdj').hidden = !adj.length;
   $('padAdj').innerHTML =
-    o.adj.map(a => `<button class="plus" data-adj="${a}">+${a}</button>`).join('') +
-    o.adj.map(a => `<button data-adj="-${a}">−${a}</button>`).join('');
-  $('padAdj').style.gridTemplateColumns = `repeat(${o.adj.length},1fr)`;
+    adj.map(a => `<button class="plus" data-adj="${a}">+${a}</button>`).join('') +
+    adj.map(a => `<button data-adj="-${a}">−${a}</button>`).join('');
+  $('padAdj').style.gridTemplateColumns = `repeat(${adj.length || 1},1fr)`;
   $('padSpecials').hidden = !(o.specials && o.specials.length);
   $('padSpecials').innerHTML = (o.specials || []).map(s => `<button class="chip" data-special="${s}">${s}</button>`).join('') +
     (pad.hasSide ? `<button class="chip side" data-side aria-pressed="false">씩 (한쪽)</button>` : '');
@@ -1363,7 +1387,7 @@ function renderCal(){
   if (calMode === 'month'){
     const y = calCursor.getFullYear(), m = calCursor.getMonth();
     $('calLabel').textContent = `${y}년 ${m+1}월`;
-    const first = new Date(y, m, 1), lead = (first.getDay() + 6) % 7, n = new Date(y, m+1, 0).getDate();
+    const first = new Date(y, m, 1), lead = first.getDay(), n = new Date(y, m+1, 0).getDate();
     const dates = Array.from({ length:n }, (_, i) => ymd(new Date(y, m, i+1)));
     const cells = [];
     for (let i = 0; i < lead; i++) cells.push('<span class="day blank"></span>');
@@ -1378,15 +1402,15 @@ function renderCal(){
       </button>`);
     });
     html = renderStats(dates) +
-      `<div class="dow">${'월화수목금토일'.split('').map(d => `<span>${d}</span>`).join('')}</div>
+      `<div class="dow">${'일월화수목금토'.split('').map(d => `<span>${d}</span>`).join('')}</div>
        <div class="month">${cells.join('')}</div>
-       <div class="legend"><span><i style="background:var(--accent)"></i>작은 숫자는 그날 세트 수 (많을수록 진하게)</span><span><i style="background:var(--hi);border-radius:5px"></i>유산소 한 날</span><span><span class="pt-badge">PT</span> 선생님과 PT 한 날</span></div>`;
+       <div class="legend"><span><span class="sets-sample">16</span> 그날 세트 수 (많을수록 칸이 진하게)</span><span><i style="background:var(--hi);border-radius:5px"></i>유산소 한 날</span><span><span class="pt-badge">PT</span> 선생님과 PT 한 날</span></div>`;
   } else {
-    const mon = mondayOf(calCursor), sun = addDays(mon, 6);
-    $('calLabel').textContent = mon.getMonth() === sun.getMonth()
-      ? `${mon.getMonth()+1}월 ${mon.getDate()}일 – ${sun.getDate()}일`
-      : `${mon.getMonth()+1}월 ${mon.getDate()}일 – ${sun.getMonth()+1}월 ${sun.getDate()}일`;
-    const dates = Array.from({ length:7 }, (_, i) => ymd(addDays(mon, i)));
+    const first = weekStartOf(calCursor), last = addDays(first, 6);
+    $('calLabel').textContent = first.getMonth() === last.getMonth()
+      ? `${first.getMonth()+1}월 ${first.getDate()}일 – ${last.getDate()}일`
+      : `${first.getMonth()+1}월 ${first.getDate()}일 – ${last.getMonth()+1}월 ${last.getDate()}일`;
+    const dates = Array.from({ length:7 }, (_, i) => ymd(addDays(first, i)));
     const aggs = dates.map(dayAgg);
     const max = Math.max(1, ...aggs.map(a => a.sets));
     const rows = dates.map((d, i) => {
@@ -1425,7 +1449,7 @@ function moveCal(dir){
     const t = new Date();
     selDate = (calCursor.getFullYear() === t.getFullYear() && calCursor.getMonth() === t.getMonth()) ? todayStr() : ymd(calCursor);
   } else {
-    calCursor = addDays(mondayOf(calCursor), dir * 7);
+    calCursor = addDays(weekStartOf(calCursor), dir * 7);
     const t = todayStr(), wk = Array.from({ length:7 }, (_, i) => ymd(addDays(calCursor, i)));
     selDate = wk.includes(t) ? t : wk[0];
   }
@@ -1749,7 +1773,6 @@ function toast(msg, action){
 $('introOk').onclick = () => { kv.set('intro', 1); closeSheet('introSheet'); };
 
 (async function init(){
-  buildChipPicker($('eaPicker'), 'ea', 'ea', EA_PRESETS);
   buildChipPicker($('setPicker'), 'set', 'set', SET_PRESETS);
   renderTabs();
   sessions = (await db.all()) || [];
