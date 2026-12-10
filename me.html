@@ -18,7 +18,7 @@
   --bg:#F1F2EE; --surface:#FFFFFF; --surface-2:#E4E7E1; --ink:#17201B; --muted:#66706A;
   --line:#D3D8D0; --accent:#1F6F4A; --on-accent:#FFFFFF; --hi:#F3C13A; --on-hi:#17201B;
   --warn:#C2412D; --scrim:rgba(20,24,22,.45);
-  --c-upper:#D9A21B; --c-core:#5C7FC7; --c-full:#C9714B; --c-etc:#8D958F;
+  --c-hip:#C9714B; --c-back:#5C7FC7; --c-chest:#D9A21B; --c-arm:#9A6FC4; --c-full:#3E9C96; --c-etc:#8D958F;
   --head-h:120px;
   --safe-b:max(env(safe-area-inset-bottom), 16px);
   --tab-h:calc(58px + env(safe-area-inset-bottom));
@@ -30,7 +30,7 @@
     --bg:#141816; --surface:#1E2421; --surface-2:#2A312D; --ink:#E9ECE7; --muted:#9AA39D;
     --line:#353D38; --accent:#5BBE8A; --on-accent:#0E1A13; --hi:#F3C13A; --on-hi:#17201B;
     --warn:#EE8A74; --scrim:rgba(0,0,0,.6);
-    --c-upper:#E7B83A; --c-core:#86A3E0; --c-full:#E0926C; --c-etc:#7D857F;
+    --c-hip:#E0926C; --c-back:#86A3E0; --c-chest:#E7B83A; --c-arm:#B794DE; --c-full:#5FC0B9; --c-etc:#7D857F;
     color-scheme:dark;
   }
 }
@@ -62,8 +62,10 @@ button:disabled{cursor:default}
 .edit-banner .text-btn{color:var(--on-hi);font-weight:800;padding:6px 4px}
 
 /* ── 카테고리 탭 + 타일 (트레이너용과 같은 모양) ── */
-.tabs{display:flex;flex-wrap:nowrap;gap:4px;padding:0 16px 10px;border-bottom:1px solid var(--line)}
-.tab{flex:1 1 0;min-width:0;white-space:nowrap;height:42px;border-radius:12px;background:var(--surface-2);font-size:15px;font-weight:700;letter-spacing:-.02em}
+/* 카테고리가 8개라 한 줄에 안 들어가서 옆으로 넘겨요 */
+.tabs{display:flex;flex-wrap:nowrap;gap:6px;padding:0 16px 10px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;white-space:nowrap;height:42px;padding:0 15px;border-radius:12px;background:var(--surface-2);font-size:15px;font-weight:700;letter-spacing:-.02em}
 .tab.on{background:var(--ink);color:var(--bg)}
 .list{padding:0 16px calc(var(--tab-h) + 96px);max-width:var(--app-w);margin:0 auto}
 .cat{scroll-margin-top:var(--head-h);padding-top:14px}
@@ -160,6 +162,15 @@ button:disabled{cursor:default}
 }
 .kg-btn .hint{font-size:14px;font-weight:700;color:var(--accent)}
 .kg-btn.empty .val{color:var(--muted);font-weight:600;font-size:17px}
+/* 지난번 기록 */
+.last-line{margin:-4px 16px 8px;font-size:14px;font-weight:600;color:var(--muted);line-height:1.45;word-break:keep-all}
+.last-line b{color:var(--ink);font-weight:700}
+.ghosts{margin:2px 0 8px}
+.ghost-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 6px;font-size:13px;font-weight:700;color:var(--muted)}
+.ghost-all{height:36px;padding:0 12px;border-radius:10px;background:var(--accent);color:var(--on-accent);font-size:14px;font-weight:800}
+.ghost{display:flex;align-items:center;width:100%;height:46px;margin-bottom:6px;padding:0 14px 0 34px;border-radius:14px;
+  border:1.5px dashed var(--line);color:var(--muted);font-size:clamp(16px,4.6vw,19px);font-weight:700;text-align:left}
+.ghost:active{background:var(--surface-2)}
 
 /* ── 숫자패드 ── */
 .pad-display{
@@ -174,6 +185,9 @@ button:disabled{cursor:default}
 .pad-adj button.plus{background:var(--surface-2);border-color:transparent}
 .pad-specials{display:flex;gap:6px;padding:8px 16px 0}
 .pad-specials .chip{flex:1;height:44px;font-size:16px}
+.pad-specials .side{border:2px solid var(--accent);background:transparent;color:var(--accent)}
+.pad-specials .side.on{background:var(--accent);color:var(--on-accent)}
+.pad-specials .side:disabled{border-color:var(--line);color:var(--muted)}
 .pad-keys{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:8px 16px 0}
 .pad-keys button{height:54px;border-radius:12px;background:var(--surface-2);font-size:24px;font-weight:700}
 .pad-keys button:active,.pad-adj button:active{background:var(--line)}
@@ -232,8 +246,8 @@ button:disabled{cursor:default}
   font-size:18px;padding:0 14px;-webkit-user-select:text;user-select:text;
 }
 .add-input:focus{outline:2px solid var(--accent)}
-.cat-pick{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:0 16px}
-.cat-pick .chip{font-size:16px}
+.cat-pick{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:0 16px}
+.cat-pick .chip{font-size:15px;padding:0 4px}
 
 /* ── 내 기록(캘린더) ── */
 .personal-note{margin:0 16px 10px;padding:8px 12px;border-radius:10px;background:var(--surface-2);font-size:13px;font-weight:600;color:var(--muted);word-break:keep-all}
@@ -256,13 +270,16 @@ button:disabled{cursor:default}
   display:flex;flex-direction:column;align-items:center;padding-top:6px;font-size:15px;font-weight:700;
 }
 .day.blank{visibility:hidden}
-.day .sets{position:absolute;bottom:5px;left:0;right:0;text-align:center;font-size:11px;font-weight:700;opacity:.85}
+.day .meta{position:absolute;bottom:5px;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:2px;font-size:11px;font-weight:700}
+.day .sets{opacity:.85}
 .day .cd{position:absolute;top:4px;right:4px;width:7px;height:7px;border-radius:4px;background:var(--hi);box-shadow:0 0 0 1.5px var(--surface)}
 .day.l1{background:color-mix(in srgb,var(--accent) 22%,var(--surface))}
 .day.l2{background:color-mix(in srgb,var(--accent) 52%,var(--surface))}
 .day.l3{background:var(--accent);color:var(--on-accent)}
 .day.today .dnum{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
 .day.sel{outline:2.5px solid var(--ink);outline-offset:-1px}
+.day .pt{font-size:9px;font-weight:800;line-height:1;padding:2px 3px;border-radius:4px;background:var(--ink);color:var(--bg)}
+.pt-badge{display:inline-block;font-size:11px;font-weight:800;line-height:1;padding:3px 5px;border-radius:5px;background:var(--ink);color:var(--bg);vertical-align:2px}
 .legend{display:flex;flex-wrap:wrap;gap:4px 12px;margin:10px 2px 0;font-size:12px;color:var(--muted);font-weight:600}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
 .week{display:flex;flex-direction:column;gap:6px}
@@ -270,12 +287,13 @@ button:disabled{cursor:default}
 .wk.sel{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
 .wk.today .wk-day{color:var(--accent)}
 .wk-top{display:flex;align-items:center;gap:10px}
-.wk-day{width:46px;flex:none;font-size:15px;font-weight:800}
+.wk-day{width:58px;flex:none;font-size:15px;font-weight:800;white-space:nowrap}
+.wk-day .pt-badge{font-size:9px;padding:2px 3px;margin-left:4px;vertical-align:2px}
 .wk-track{flex:1;height:12px;border-radius:6px;background:var(--surface-2);overflow:hidden}
 .wk-fill{height:100%;border-radius:6px;background:var(--accent)}
 .wk-n{width:52px;flex:none;text-align:right;font-size:14px;font-weight:700}
 .wk-n.zero{color:var(--muted);font-weight:600}
-.wk-cardio{margin:6px 0 0 56px;font-size:13px;font-weight:600;line-height:1.5;color:var(--ink)}
+.wk-cardio{margin:6px 0 0 68px;font-size:13px;font-weight:600;line-height:1.5;color:var(--ink)}
 .wk-cardio::before{content:"";display:inline-block;width:7px;height:7px;border-radius:4px;background:var(--hi);margin-right:6px;vertical-align:1px}
 .nw{white-space:nowrap}
 .ratio{margin-top:14px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px}
@@ -292,6 +310,7 @@ button:disabled{cursor:default}
 .sess-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
 .sess-actions button{height:40px;border-radius:10px;background:var(--surface-2);font-size:14px;font-weight:700}
 .sess-actions .del{color:var(--warn)}
+.day-add{width:100%;height:46px;margin-top:4px;border-radius:12px;border:1.5px dashed var(--line);font-size:15px;font-weight:700;color:var(--accent)}
 
 /* ── 설정 ── */
 .settings{padding:4px 16px calc(var(--tab-h) + 24px);max-width:var(--app-w);margin:0 auto}
@@ -398,6 +417,7 @@ button:disabled{cursor:default}
     <h2 id="logTitle"></h2>
     <button class="text-btn" data-close>완료</button>
   </div>
+  <p class="last-line" id="lastLine" hidden></p>
   <div class="rows" id="rows"></div>
   <div class="pickers">
     <div class="picker">
@@ -499,7 +519,7 @@ button:disabled{cursor:default}
 
 <script>
 /* ───────── 설정값 ───────── */
-const CATEGORIES   = ['하체','상체','코어','전신','유산소','기타'];
+const CATEGORIES   = ['하체','힙','등','가슴','어깨·팔','전신','유산소','기타'];
 const CARDIO_CAT   = '유산소';
 const STRENGTH_CATS = CATEGORIES.filter(c => c !== CARDIO_CAT);
 const EA_PRESETS   = [5,6,8,10,12,15,16,20,25,30];
@@ -509,22 +529,26 @@ const SPEED_ADJ    = [0.1, 0.5, 1];
 const INT_ADJ      = [1, 5];
 const MAX_SEGMENTS = 3;
 const DEFAULT_CARDIO = { speed:3, segments:[{incline:14, min:2},{incline:20, min:3}], reps:6 };
-const DEFAULT_EXERCISES = {
-  '하체':['데드리프트','루마니안데드리프트','런지','레그익스텐션','레그컬','레그프레스','불가리안스플릿스쿼트','스쿼트','힙어브덕션','힙쓰러스트'],
-  '상체':['덤벨프레스','랫풀다운','바벨로우','바이셉컬','벤치프레스','사이드레터럴레이즈','숄더프레스','시티드로우','트라이셉스푸시다운'],
-  '코어':['데드버그','레그레이즈','케이블크런치','크런치','플랭크'],
-  '전신':['버피','쓰러스터','케틀벨스윙','파머스워크'],
+// 운동 목록 (카톡 기록에서 고른 53개). 바꾸면 LIST_VERSION을 올려요 → 개인용 모드에서 한 번 새 목록으로 바뀌어요.
+const LIST_VERSION = 3;
+const CATALOG = {
+  '하체':['굿모닝엑서사이즈','덤벨데드리프트','덤벨와이드스쿼트','데드리프트','런지','레그프레스','리버스브이스쿼트','백런지','불가리안스플릿스쿼트','스플릿스쿼트','원레그리버스브이스쿼트','이너타이','티바스쿼트'],
+  '힙':['몬스터글루트','아웃타이 누워서','아웃타이 숙여서','힙쓰러스트'],
+  '등':['덤벨로우','랫풀다운','롱풀','바벨로우','비하인드랫풀다운','시티드로우','언더그립바벨로우','원암하이로우','티바로우','풀업','하이로우'],
+  '가슴':['디클라인체스트프레스','딥스','벤치체스트프레스','벤치플라이','인클라인덤벨플라이','인클라인덤벨프레스','인클라인체스트프레스','체스트프레스','플라이'],
+  '어깨·팔':['덤벨컬','덤벨컬&킥백','리어델트','사이드레터럴레이즈','오버헤드프레스','케이블컬','페이스풀','프레스다운','프론트&사이드레이즈','프론트레이즈','해머컬&킥백'],
+  '전신':['데빌프레스','덤벨클린프레스','케틀벨스윙'],
   '유산소':['인클라인'],
-  '기타':[]
+  '기타':['크런치']
 };
-const CAT_COLORS = { '하체':'var(--accent)', '상체':'var(--c-upper)', '코어':'var(--c-core)', '전신':'var(--c-full)', '기타':'var(--c-etc)' };
+const CAT_COLORS = { '하체':'var(--accent)', '힙':'var(--c-hip)', '등':'var(--c-back)', '가슴':'var(--c-chest)', '어깨·팔':'var(--c-arm)', '전신':'var(--c-full)', '기타':'var(--c-etc)' };
 const BACKUP_REMIND_DAYS = 30;
 
 /* ───────── 저장 ─────────
-   트레이너용(index.html)은 pt-log:v1:* 를 쓰고, 개인용은 pt-log:v2:* + IndexedDB 'pt-log-v2'를 써요.
-   개인용은 v1을 읽기만 하고(처음 켤 때 복사) 절대 쓰지 않아요. */
+   트레이너용(index.html)은 pt-log:v1:* 를 쓰고, 개인용은 pt-log:v2:* + IndexedDB 'pt-log-v2'만 써요.
+   개인용은 v1을 읽지도 쓰지도 않아요. */
 const MODE_KEY = 'pt-log:mode';
-const V1 = 'pt-log:v1', V2 = 'pt-log:v2';
+const V2 = 'pt-log:v2';
 const mem = {};
 const ls = (() => {
   try { localStorage.setItem('__t','1'); localStorage.removeItem('__t'); return localStorage; }
@@ -540,7 +564,6 @@ const kv = {
   set(k, v){ raw.set(`${V2}:${k}`, JSON.stringify(v)); },
   del(k){ raw.del(`${V2}:${k}`); }
 };
-const v1get = k => { const v = raw.get(`${V1}:${k}`); try { return v ? JSON.parse(v) : null; } catch { return null; } };
 
 // 세션 기록은 IndexedDB에 (localStorage는 약 5MB라 매일 쌓이면 모자랄 수 있어서)
 const db = (() => {
@@ -609,7 +632,8 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':
 const byName = (a,b) => a.name.localeCompare(b.name, 'ko');
 const round1 = n => Math.round(n * 10) / 10;
 const fmtNum = n => String(round1(n));
-const fmtKg = k => typeof k === 'number' ? `${fmtNum(k)}kg` : k;
+// 무게 표시: 숫자면 '20kg', 한쪽 무게면 '10kg씩', 빈바·맨몸은 그대로
+const kgText = r => typeof r.kg === 'number' ? `${fmtNum(r.kg)}kg${r.side ? '씩' : ''}` : r.kg;
 const isEmptyRow = r => r.kg == null && r.ea == null && r.set == null;
 const pad2 = n => String(n).padStart(2, '0');
 const ymd = d => `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
@@ -621,12 +645,14 @@ const fmtTime = iso => new Date(iso).toLocaleTimeString('ko-KR', { hour:'numeric
 const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
 const mondayOf = d => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); return addDays(x, -((x.getDay() + 6) % 7)); };
 const daysBetween = (a, b) => Math.round((parseYmd(b) - parseYmd(a)) / 864e5);
+const startMs = s => Date.parse(s.startedAt) || 0;   // 저장 형식(Z, +09:00)이 섞여도 시각으로 비교
 
 /* ───────── 상태 ───────── */
 let exercises = [];     // [{id, name, cat, type:'strength'|'cardio'}]
 let sessions = [];      // [{id, date, startedAt, endedAt, items:[...]}]
 let draftId = null;     // 오늘 쓰고 있는 세션
-let editingId = null;   // 지난 기록을 고치는 중이면 그 세션
+let editingId = null;   // 지난 기록을 고치거나 지난 날짜에 추가하는 중이면 그 세션
+let addingId = null;    // 그중 '+ 이날 기록 추가'로 새로 만든 세션
 let view = 'today';
 let calMode = 'month';
 let calCursor = new Date();       // 월 보기: 그 달 / 주 보기: 그 주
@@ -664,6 +690,8 @@ function pruneDraft(){
 function rowSets(r){ return isEmptyRow(r) ? 0 : (r.set ?? 1); }
 function itemSets(it){ return it.type === 'strength' ? it.rows.reduce((a, r) => a + rowSets(r), 0) : 0; }
 function calcCardio(c){
+  // 카톡에서 가져온 유산소는 구간 없이 총 시간만 있어요
+  if (!c.segments || !c.segments.length) return { totalMin: round1(c.totalMin || 0), byIncline:{} };
   const per = c.segments.reduce((a, s) => a + (s.min || 0), 0);
   const totalMin = round1(per * c.reps);
   const byIncline = {};
@@ -672,12 +700,13 @@ function calcCardio(c){
 }
 function rowText(r){
   return [
-    r.kg  != null ? fmtKg(r.kg)   : null,
+    r.kg  != null ? kgText(r)     : null,
     r.ea  != null ? `${r.ea}ea`   : null,
     r.set != null ? `${r.set}set` : null
   ].filter(Boolean).join(' ');
 }
 function cardioLine(c){
+  if (!c.segments || !c.segments.length) return `${fmtNum(calcCardio(c).totalMin)}분`;
   const segs = c.segments.map(s => `경사${fmtNum(s.incline)} ${fmtNum(s.min)}분`);
   const sp = `속도${fmtNum(c.speed)}`;
   const { totalMin } = calcCardio(c);
@@ -695,10 +724,23 @@ function inclineParts(byIncline){
     .map(k => `경사${fmtNum(k)} ${fmtNum(byIncline[k])}분`);
 }
 const inclineText = byIncline => inclineParts(byIncline).join(' · ');
+// 이 세션보다 앞선 기록 중 같은 운동의 가장 최근 기록 (지난번 기록 = 프리셋)
+function lastRecord(name, s){
+  const t = s ? startMs(s) : Infinity, date = s ? s.date : '9999';
+  let best = null, bestIt = null;
+  for (const x of sessions){
+    if (x === s) continue;
+    if (!(x.date < date || (x.date === date && startMs(x) < t))) continue;
+    const it = x.items.find(i => i.type === 'strength' && i.name === name && i.rows.some(r => !isEmptyRow(r)));
+    if (!it) continue;
+    if (!best || x.date > best.date || (x.date === best.date && startMs(x) > startMs(best))){ best = x; bestIt = it; }
+  }
+  return best && { date:best.date, pt:best.src === 'pt', rows:bestIt.rows.filter(r => !isEmptyRow(r)) };
+}
 function dayAgg(date){
   const list = sessions.filter(s => s.date === date && s.items.length)
-                       .sort((a,b) => a.startedAt.localeCompare(b.startedAt));
-  const agg = { sessions:list, sets:0, cardioMin:0, byIncline:{}, byCat:{}, cardioNames:new Set() };
+                       .sort((a,b) => startMs(a) - startMs(b));
+  const agg = { sessions:list, sets:0, cardioMin:0, byIncline:{}, byCat:{}, cardioNames:new Set(), pt:list.some(s => s.src === 'pt') };
   list.forEach(s => s.items.forEach(it => {
     if (it.type === 'cardio'){
       const { totalMin, byIncline } = calcCardio(it);
@@ -746,7 +788,7 @@ function tileHTML(ex){
   const it = idx >= 0 ? s.items[idx] : null;
   let meta = '';
   if (it) meta = it.type === 'cardio' ? `${fmtNum(calcCardio(it).totalMin)}분` : `${itemSets(it)}세트`;
-  return `<button class="tile ${it ? 'is-logged' : ''}" data-ex="${ex.id}" aria-label="${esc(ex.name)}">
+  return `<button class="tile ${it ? 'is-logged' : ''}" data-ex="${esc(ex.id)}" aria-label="${esc(ex.name)}">
     ${it ? `<span class="tile-order">${idx + 1}</span>` : ''}
     <span class="tile-name ${/\s/.test(ex.name) ? '' : 'one-word'}">${esc(ex.name)}</span>
     ${it ? `<span class="tile-meta">${meta}</span>` : ''}
@@ -756,10 +798,12 @@ function renderToday(){
   const s = cur();
   const editing = !!editingId;
   $('editBanner').hidden = !editing;
+  const adding = editing && editingId === addingId;
   if (editing){
-    $('todayTitle').textContent = '지난 기록 수정';
+    $('todayTitle').textContent = adding ? '지난 날짜 기록 추가' : '지난 기록 수정';
     $('todaySub').textContent = fmtMD(s.date);
-    $('editBannerText').textContent = '다 고치면 수정 완료를 눌러요';
+    $('editBannerText').textContent = adding ? '다 넣으면 저장을 눌러요' : '다 고치면 수정 완료를 눌러요';
+    $('editDoneTop').textContent = adding ? '저장' : '수정 완료';
   } else {
     $('todayTitle').textContent = '오늘 운동';
     $('todaySub').textContent = fmtMD(todayStr());
@@ -779,7 +823,7 @@ function renderToday(){
   if (editing){
     btn.disabled = false;
     btn.className = 'primary go';
-    btn.textContent = '수정 완료';
+    btn.textContent = adding ? '저장' : '수정 완료';
   } else {
     btn.disabled = n === 0;
     btn.className = 'primary';
@@ -803,7 +847,15 @@ $('editDoneTop').onclick = () => endEdit();
 
 /* 카테고리 탭: 누르면 이동, 스크롤하면 현재 위치 표시 */
 let spyPausedUntil = 0;
-function setTab(i){ document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', Number(t.dataset.tab) === i)); }
+let curTab = 0;
+function setTab(i){
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', Number(t.dataset.tab) === i));
+  if (i === curTab) return;
+  curTab = i;
+  const bar = $('tabs'), t = bar.querySelector(`[data-tab="${i}"]`);
+  if (t) bar.scrollTo({ left: t.offsetLeft - (bar.clientWidth - t.offsetWidth) / 2,
+                        behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+}
 $('tabs').addEventListener('click', e => {
   const t = e.target.closest('[data-tab]');
   if (!t) return;
@@ -897,20 +949,31 @@ function finishStrength(){
 function renderStrength(centerChips){
   const it = itemOf(activeItemId);
   if (!it) return;
+  const last = lastRecord(it.name, cur());
+  const filled = it.rows.filter(r => !isEmptyRow(r)).length;
+  const showGhosts = !!last && filled < last.rows.length;   // 지난번만큼 채우기 전까지 회색 줄을 보여줘요
+  const when = last ? `지난번 · ${fmtMD(last.date)}${last.pt ? ' PT' : ''}` : '';
+  $('lastLine').hidden = !last;
+  // 회색 줄이 보이면 날짜만, 다 채운 뒤에는 지난번 숫자를 참고용으로 한 줄
+  $('lastLine').innerHTML = !last ? '' : showGhosts ? esc(when) : `${esc(when)}<br><b>${esc(last.rows.map(rowText).join(' / '))}</b>`;
+  const ghosts = showGhosts ? `<div class="ghosts">
+      <div class="ghost-head"><span>지난번 기록 · 눌러서 가져오기</span>${filled ? '' : '<button class="ghost-all" data-ghostall>지난번 그대로</button>'}</div>
+      ${last.rows.map((r, i) => `<button class="ghost" data-ghost="${i}">${esc(rowText(r))}</button>`).join('')}
+    </div>` : '';
   $('rows').innerHTML = it.rows.map((r,i) => `
     <div class="row ${i === activeRow ? 'is-active' : ''}">
       <button class="row-main" data-row="${i}" aria-label="${i+1}번째 줄 선택">
         <span class="row-n">${i+1}</span>
-        <span class="v ${r.kg  == null ? 'empty' : ''}">${r.kg  == null ? 'kg'  : esc(fmtKg(r.kg))}</span>
+        <span class="v ${r.kg  == null ? 'empty' : ''}">${r.kg  == null ? 'kg'  : esc(kgText(r))}</span>
         <span class="v ${r.ea  == null ? 'empty' : ''}">${r.ea  == null ? 'ea'  : r.ea + 'ea'}</span>
         <span class="v ${r.set == null ? 'empty' : ''}">${r.set == null ? 'set' : r.set + 'set'}</span>
       </button>
       <button class="row-del" data-rowdel="${i}" aria-label="${i+1}번째 줄 삭제">×</button>
-    </div>`).join('');
+    </div>`).join('') + ghosts;
   const r = it.rows[activeRow] || {};
   const kb = $('kgBtn');
   kb.classList.toggle('empty', r.kg == null);
-  kb.querySelector('.val').textContent = r.kg == null ? '무게 입력' : fmtKg(r.kg);
+  kb.querySelector('.val').textContent = r.kg == null ? '무게 입력' : kgText(r);
   document.querySelectorAll('#logSheet .chip[data-field]').forEach(c => {
     c.classList.toggle('on', String(r[c.dataset.field]) === c.dataset.val);
   });
@@ -927,6 +990,22 @@ function renderStrength(centerChips){
 $('rows').addEventListener('click', e => {
   const it = itemOf(activeItemId);
   if (!it) return;
+  // 지난번 기록 가져오기: 전부 / 한 줄
+  const last = (e.target.closest('[data-ghostall]') || e.target.closest('[data-ghost]')) && lastRecord(it.name, cur());
+  if (last && e.target.closest('[data-ghostall]')){
+    it.rows = last.rows.map(r => ({ ...r }));
+    activeRow = it.rows.length - 1;
+    return renderStrength(true);
+  }
+  const g = e.target.closest('[data-ghost]');
+  if (last && g){
+    // 지금 줄이 비었으면 거기에, 아니면 빈 줄에, 없으면 맨 아래에 새 줄로
+    const row = { ...last.rows[Number(g.dataset.ghost)] };
+    let i = isEmptyRow(it.rows[activeRow] || {}) ? activeRow : it.rows.findIndex(isEmptyRow);
+    if (i < 0){ it.rows.push(row); i = it.rows.length - 1; } else it.rows[i] = row;
+    activeRow = i;
+    return renderStrength(true);
+  }
   const del = e.target.closest('[data-rowdel]');
   if (del){
     it.rows.splice(Number(del.dataset.rowdel), 1);
@@ -958,9 +1037,19 @@ $('kgBtn').onclick = () => {
   const it = itemOf(activeItemId);
   const r = it && it.rows[activeRow];
   if (!r) return;
+  // '씩'(한쪽 무게) 처음 상태: 이 줄 → 바로 윗줄 → 지난번 기록 순서로 따라가요
+  const prev = it.rows[activeRow - 1];
+  const lastRows = (lastRecord(it.name, cur()) || { rows:[] }).rows.filter(x => typeof x.kg === 'number');
+  const side = typeof r.kg === 'number' ? !!r.side
+             : prev && typeof prev.kg === 'number' ? !!prev.side
+             : lastRows.length ? !!lastRows[0].side : false;
   openPad({
-    title:`${it.name} 무게`, value:r.kg, unit:'kg', adj:KG_ADJ, specials:['맨몸','빈바'],
-    onDone: v => { r.kg = v; renderStrength(false); }
+    title:`${it.name} 무게`, value:r.kg, unit:'kg', adj:KG_ADJ, specials:['맨몸','빈바'], side,
+    onDone: (v, sd) => {
+      r.kg = v;
+      if (typeof v === 'number' && sd) r.side = true; else delete r.side;
+      renderStrength(false);
+    }
   });
 };
 $('addRowBtn').onclick = () => {
@@ -976,14 +1065,16 @@ $('addRowBtn').onclick = () => {
    숫자를 처음 누르면 기존 값을 지우고 새로 입력, 조절 버튼은 지금 값에 더해요. 0이면 빈 칸. */
 let pad = null;
 function openPad(o){
-  pad = { ...o, buf: o.value == null ? '' : (typeof o.value === 'number' ? fmtNum(o.value) : String(o.value)), fresh:true, decimals:o.decimals ?? 1 };
+  pad = { ...o, buf: o.value == null ? '' : (typeof o.value === 'number' ? fmtNum(o.value) : String(o.value)), fresh:true, decimals:o.decimals ?? 1,
+          side: !!o.side, hasSide: o.side !== undefined };
   $('padTitle').textContent = o.title;
   $('padAdj').innerHTML =
     o.adj.map(a => `<button class="plus" data-adj="${a}">+${a}</button>`).join('') +
     o.adj.map(a => `<button data-adj="-${a}">−${a}</button>`).join('');
   $('padAdj').style.gridTemplateColumns = `repeat(${o.adj.length},1fr)`;
   $('padSpecials').hidden = !(o.specials && o.specials.length);
-  $('padSpecials').innerHTML = (o.specials || []).map(s => `<button class="chip" data-special="${s}">${s}</button>`).join('');
+  $('padSpecials').innerHTML = (o.specials || []).map(s => `<button class="chip" data-special="${s}">${s}</button>`).join('') +
+    (pad.hasSide ? `<button class="chip side" data-side aria-pressed="false">씩 (한쪽)</button>` : '');
   const keys = ['1','2','3','4','5','6','7','8','9', pad.decimals ? '.' : '', '0','⌫'];
   $('padKeys').innerHTML = keys.map(k => k ? `<button data-key="${k}" aria-label="${k === '⌫' ? '지우기' : k}">${k}</button>` : '<span></span>').join('');
   renderPad();
@@ -999,14 +1090,24 @@ function renderPad(){
   const isWord = pad.buf && isNaN(Number(pad.buf));
   $('padNum').textContent = pad.buf || '0';
   $('padNum').classList.toggle('fresh', !pad.buf);
-  $('padUnit').textContent = isWord ? '' : pad.unit;
+  $('padUnit').textContent = isWord ? '' : pad.unit + (pad.hasSide && pad.side ? '씩' : '');
   $('padSpecials').querySelectorAll('[data-special]').forEach(b => b.classList.toggle('on', b.dataset.special === pad.buf));
+  const sb = $('padSpecials').querySelector('[data-side]');
+  if (sb){
+    sb.disabled = !!isWord;                       // 빈바·맨몸에는 '씩'이 없어요
+    sb.classList.toggle('on', pad.side && !isWord);
+    sb.setAttribute('aria-pressed', String(pad.side && !isWord));
+  }
 }
 $('padSheet').addEventListener('click', e => {
   if (!pad) return;
   const k = e.target.closest('[data-key]');
   const a = e.target.closest('[data-adj]');
   const sp = e.target.closest('[data-special]');
+  if (e.target.closest('[data-side]')){
+    pad.side = !pad.side;
+    return renderPad();
+  }
   if (k){
     const key = k.dataset.key;
     let b = pad.fresh || isNaN(Number(pad.buf)) ? '' : pad.buf;
@@ -1034,14 +1135,14 @@ $('padOk').onclick = () => {
   const p = pad, v = padValue();
   closeSheet('padSheet');
   pad = null;
-  p.onDone(v);
+  p.onDone(v, p.side);
 };
 
 /* ───────── 인클라인(유산소) ───────── */
 let cd = null;   // 시트에서 고치는 중인 값 {exId, name, speed, segments, reps, existed}
 function openCardio(ex){
   const it = itemOf(ex.id);
-  const base = it || kv.get('cardioLast') || DEFAULT_CARDIO;
+  const base = it && it.segments && it.segments.length ? it : (kv.get('cardioLast') || DEFAULT_CARDIO);
   cd = { exId:ex.id, name:ex.name, speed:base.speed, reps:base.reps,
          segments:base.segments.map(s => ({ ...s })), existed:!!it };
   $('cardioTitle').textContent = ex.name;
@@ -1177,23 +1278,42 @@ $('endBtn').onclick = () => {
 };
 
 /* ───────── 지난 기록 고치기 ───────── */
+// '+ 이날 기록 추가'로 만들었는데 아무것도 안 넣은 기록은 치워요
+function dropEmptyAdding(){
+  const a = sessions.find(x => x.id === addingId);
+  if (a && !a.items.length){ sessions = sessions.filter(x => x !== a); db.del(a.id); }
+  addingId = null;
+}
 function startEdit(id){
   const s = sessions.find(x => x.id === id);
   if (!s) return;
+  if (addingId && addingId !== id) dropEmptyAdding();
   if (id === draftId){ editingId = null; return showView('today'); }
   editingId = id;
   scrollByView.today = 0;
   showView('today');
 }
+// 캘린더에서 지난 날짜를 골라 '+ 이날 기록 추가' (시각은 몰라서 그날 낮 12시로 두고 '나중에 추가'로 표시)
+function startAdd(date){
+  if (!(date < todayStr())) return;
+  dropEmptyAdding();
+  const noon = parseYmd(date); noon.setHours(12, 0, 0, 0);
+  const s = { id:uid(), date, startedAt:noon.toISOString(), endedAt:noon.toISOString(), backfilled:true, items:[] };
+  sessions.push(s);
+  addingId = s.id;
+  startEdit(s.id);
+}
 function endEdit(){
   const s = cur();
-  editingId = null;
+  const adding = editingId === addingId;
+  editingId = null; addingId = null;
   if (s){
     if (!s.items.length){
       sessions = sessions.filter(x => x !== s); db.del(s.id);
-      toast('운동이 없어서 그 기록은 지웠어요');
-    } else { persist(s); toast(`${fmtMD(s.date)} 기록을 고쳤어요`); }
+      toast(adding ? '넣은 운동이 없어서 추가하지 않았어요' : '운동이 없어서 그 기록은 지웠어요');
+    } else { persist(s); toast(adding ? `${fmtMD(s.date)}에 추가했어요` : `${fmtMD(s.date)} 기록을 고쳤어요`); }
     selDate = s.date;
+    calCursor = parseYmd(s.date);   // 돌아가면 그 날짜가 있는 달·주를 보여줘요
   }
   showView('cal');
 }
@@ -1219,8 +1339,12 @@ function renderDayBox(){
   const a = dayAgg(selDate);
   const cards = a.sessions.map(s => {
     const live = s.id === draftId;
+    const when = s.src === 'pt' ? '<span class="pt-badge">PT</span> 선생님 기록'
+               : s.src === 'kakao' ? '카톡 보고 기록'
+               : s.backfilled ? '나중에 추가'
+               : `${fmtTime(s.startedAt)} 시작`;
     return `<div class="sess">
-      <div class="sess-top"><span>${fmtTime(s.startedAt)} 시작</span>${live ? '<span class="live">작성 중</span>' : ''}</div>
+      <div class="sess-top"><span>${when}</span>${live ? '<span class="live">작성 중</span>' : ''}</div>
       <pre>${esc(sessionText(s))}</pre>
       <div class="sess-actions">
         <button data-scopy="${s.id}">복사</button>
@@ -1229,7 +1353,8 @@ function renderDayBox(){
       </div>
     </div>`;
   }).join('');
-  return `<div class="daybox"><h3>${fmtMD(selDate)}</h3>${cards || '<div class="empty-note">이날은 기록이 없어요</div>'}</div>`;
+  const add = selDate < todayStr() ? `<button class="day-add" data-dayadd="${selDate}">+ 이날 기록 추가</button>` : '';
+  return `<div class="daybox"><h3>${fmtMD(selDate)}</h3>${cards || '<div class="empty-note">이날은 기록이 없어요</div>'}${add}</div>`;
 }
 function renderCal(){
   document.querySelectorAll('#seg button').forEach(b => b.classList.toggle('on', b.dataset.mode === calMode));
@@ -1245,17 +1370,17 @@ function renderCal(){
     dates.forEach(d => {
       const a = dayAgg(d);
       const lv = a.sets >= 20 ? 'l3' : a.sets >= 10 ? 'l2' : a.sets > 0 ? 'l1' : '';
-      const label = `${fmtMD(d)}${a.sets ? `, ${a.sets}세트` : ''}${a.cardioMin ? `, 유산소 ${fmtNum(a.cardioMin)}분` : ''}`;
+      const label = `${fmtMD(d)}${a.pt ? ', PT' : ''}${a.sets ? `, ${a.sets}세트` : ''}${a.cardioMin ? `, 유산소 ${fmtNum(a.cardioMin)}분` : ''}`;
       cells.push(`<button class="day ${lv} ${d === today ? 'today' : ''} ${d === selDate ? 'sel' : ''}" data-date="${d}" aria-label="${label}">
         <span class="dnum">${parseYmd(d).getDate()}</span>
-        ${a.sets ? `<span class="sets">${a.sets}</span>` : ''}
+        ${a.pt || a.sets ? `<span class="meta">${a.pt ? '<span class="pt" aria-hidden="true">PT</span>' : ''}${a.sets ? `<span class="sets">${a.sets}</span>` : ''}</span>` : ''}
         ${a.cardioMin ? '<span class="cd"></span>' : ''}
       </button>`);
     });
     html = renderStats(dates) +
       `<div class="dow">${'월화수목금토일'.split('').map(d => `<span>${d}</span>`).join('')}</div>
        <div class="month">${cells.join('')}</div>
-       <div class="legend"><span><i style="background:var(--accent)"></i>작은 숫자는 그날 세트 수 (많을수록 진하게)</span><span><i style="background:var(--hi);border-radius:5px"></i>유산소 한 날</span></div>`;
+       <div class="legend"><span><i style="background:var(--accent)"></i>작은 숫자는 그날 세트 수 (많을수록 진하게)</span><span><i style="background:var(--hi);border-radius:5px"></i>유산소 한 날</span><span><span class="pt-badge">PT</span> 선생님과 PT 한 날</span></div>`;
   } else {
     const mon = mondayOf(calCursor), sun = addDays(mon, 6);
     $('calLabel').textContent = mon.getMonth() === sun.getMonth()
@@ -1269,7 +1394,7 @@ function renderCal(){
       const cs = cardioSummary(a);
       return `<button class="wk ${d === today ? 'today' : ''} ${d === selDate ? 'sel' : ''}" data-date="${d}">
         <div class="wk-top">
-          <span class="wk-day">${DOW[dt.getDay()]} ${dt.getDate()}</span>
+          <span class="wk-day">${DOW[dt.getDay()]} ${dt.getDate()}${a.pt ? '<span class="pt-badge">PT</span>' : ''}</span>
           <span class="wk-track"><span class="wk-fill" style="display:block;width:${a.sets / max * 100}%"></span></span>
           <span class="wk-n ${a.sets ? '' : 'zero'}">${a.sets ? `${a.sets}세트` : '–'}</span>
         </div>
@@ -1332,6 +1457,8 @@ $('cal').addEventListener('click', e => {
   if (ed) return startEdit(ed.dataset.sedit);
   const dl = e.target.closest('[data-sdel]');
   if (dl) return deleteSession(dl.dataset.sdel);
+  const ad = e.target.closest('[data-dayadd]');
+  if (ad) return startAdd(ad.dataset.dayadd);
 });
 function deleteSession(id){
   const s = sessions.find(x => x.id === id);
@@ -1369,6 +1496,7 @@ function renderSettings(){
       <h2>백업</h2>
       <p class="${b.due ? 'warn' : ''}">${b.text}${b.due ? ' · 한 번 백업해 두세요' : ''}</p>
       <p>운동 목록과 모든 기록을 파일 하나로 내보내요. 카톡 나와의 채팅이나 파일 앱에 저장해 두면, 폰을 바꿔도 불러와서 되살릴 수 있어요.</p>
+      <p>카톡에서 만든 지난 기록 파일도 '백업 불러오기'로 넣어요. 그 파일은 지금 기록에 더해지기만 해요.</p>
       <div class="sheet-actions">
         <button class="secondary go" id="exportBtn">백업 내보내기</button>
         <button class="secondary" id="importBtn">백업 불러오기</button>
@@ -1385,7 +1513,7 @@ function renderSettings(){
       ${CATEGORIES.map(c => {
         const list = exercises.filter(e => e.cat === c).sort(byName);
         return `<div class="ex-cat"><h3>${c} ${list.length}</h3><div class="ex-chips">
-          ${list.map(e => `<span class="ex-chip">${esc(e.name)}<button data-exdel="${e.id}" aria-label="${esc(e.name)} 빼기">×</button></span>`).join('') || '<span style="font-size:14px;color:var(--muted)">없음</span>'}
+          ${list.map(e => `<span class="ex-chip">${esc(e.name)}<button data-exdel="${esc(e.id)}" aria-label="${esc(e.name)} 빼기">×</button></span>`).join('') || '<span style="font-size:14px;color:var(--muted)">없음</span>'}
         </div></div>`;
       }).join('')}
     </div>
@@ -1445,7 +1573,12 @@ $('importFile').addEventListener('change', async () => {
   const f = $('importFile').files[0];
   if (!f) return;
   let data;
-  try { data = JSON.parse(await f.text()); if (data.app !== 'pt-log' || !Array.isArray(data.exercises)) throw 0; }
+  try {
+    data = JSON.parse(await f.text());
+    if (data.app !== 'pt-log') throw 0;
+    if (data.kind === 'history'){ if (!Array.isArray(data.sessions)) throw 0; return importHistory(data); }
+    if (!Array.isArray(data.exercises)) throw 0;
+  }
   catch { return toast('백업 파일을 읽지 못했어요'); }
   const exList = data.exercises
     .filter(x => x && typeof x.name === 'string' && x.name.trim())
@@ -1464,17 +1597,41 @@ $('importFile').addEventListener('change', async () => {
       if (exList.length) { exercises = exList; saveExercises(); }
       if (sessList){
         sessions = sessList.map(s => ({ ...s, endedAt: s.endedAt || s.startedAt }));
-        await db.replaceAll(sessions);
-        editingId = null; draftId = null; kv.del('draft');
+        editingId = null; addingId = null; draftId = null; kv.del('draft');
       }
-      if (data.cardioLast && validCardio(data.cardioLast)) kv.set('cardioLast', data.cardioLast);
+      const changed = relinkSessions(sessions);
+      if (sessList) await db.replaceAll(sessions);
+      else changed.forEach(s => db.put(s));
+      if (data.cardioLast && validCardio(data.cardioLast) && data.cardioLast.segments.length) kv.set('cardioLast', data.cardioLast);
       renderSettings();
       toast('백업을 불러왔어요');
     }
   });
 });
+// 카톡에서 만든 지난 기록 파일: 지금 기록은 그대로 두고, 아직 없는 기록만 더해요
+function importHistory(data){
+  const have = new Set(sessions.map(s => s.id));
+  const add = data.sessions.filter(validSession).filter(s => !have.has(s.id));
+  if (!add.length) return toast('이미 넣은 기록이에요');
+  const pt = add.filter(s => s.src === 'pt').length;
+  askConfirm({
+    title:'지난 기록을 넣을까요?',
+    text:`기록 ${add.length}개${pt ? `(PT ${pt}개 포함)` : ''}를 캘린더에 더해요. 지금 있는 기록과 운동 목록은 그대로예요.`,
+    ok:'넣기',
+    async run(){
+      const list = add.map(s => ({ ...s, endedAt: s.endedAt || s.startedAt }));
+      relinkSessions(list);
+      sessions.push(...list);
+      for (const s of list) await db.put(s);
+      renderSettings();
+      toast(`지난 기록 ${list.length}개를 넣었어요`);
+    }
+  });
+}
 function validCardio(c){
-  return c && typeof c.speed === 'number' && typeof c.reps === 'number' && Array.isArray(c.segments) && c.segments.length
+  if (!c || !Array.isArray(c.segments)) return false;
+  if (!c.segments.length) return typeof c.totalMin === 'number' && c.totalMin > 0;   // 총 시간만 있는 기록
+  return typeof c.speed === 'number' && typeof c.reps === 'number'
     && c.segments.every(s => typeof s.incline === 'number' && typeof s.min === 'number');
 }
 function validSession(s){
@@ -1513,6 +1670,7 @@ function addExercise(){
   if (exercises.some(x => x.name === name)){ toast('이미 있는 운동이에요'); return; }
   exercises.push({ id:uid(), name, cat:addCat, type: addCat === CARDIO_CAT ? 'cardio' : 'strength' });
   saveExercises();
+  relinkSessions(sessions).forEach(s => db.put(s));   // 같은 이름의 지난 기록을 새 운동에 연결
   closeSheet('addSheet');
   renderToday();
   toast(`${addCat}에 ${name} 추가했어요`);
@@ -1541,35 +1699,31 @@ document.addEventListener('visibilitychange', () => {
   updateDot();
 });
 
-/* ───────── 처음 켤 때: 트레이너용 데이터에서 복사 ───────── */
-function firstRunSetup(){
-  const v1ex = v1get('exercises');
-  let list;
-  if (Array.isArray(v1ex) && v1ex.length){
-    list = v1ex.filter(x => x && x.name).map(x => {
-      const cat = CATEGORIES.includes(x.cat) ? x.cat : '기타';
-      return { id:uid(), name:x.name, cat, type: cat === CARDIO_CAT ? 'cardio' : 'strength' };
-    });
-  } else {
-    list = CATEGORIES.flatMap(cat => (DEFAULT_EXERCISES[cat] || []).map(name =>
-      ({ id:uid(), name, cat, type: cat === CARDIO_CAT ? 'cardio' : 'strength' })));
-  }
-  if (!list.some(x => x.type === 'cardio')) list.push({ id:uid(), name:'인클라인', cat:CARDIO_CAT, type:'cardio' });
-  exercises = list;
+/* ───────── 운동 목록 ─────────
+   LIST_VERSION이 바뀌면(이 화면을 처음 켤 때 포함) 운동 목록을 CATALOG로 통째로 바꿔요.
+   개인용 모드(me.html)에서만 실행되고, 트레이너용 데이터(pt-log:v1)는 읽지도 쓰지도 않아요. */
+const catOfName = name => { for (const c of CATEGORIES) if ((CATALOG[c] || []).includes(name)) return c; return null; };
+function applyCatalog(){
+  exercises = CATEGORIES.flatMap(cat => (CATALOG[cat] || []).map(name =>
+    ({ id:`c:${name}`, name, cat, type: cat === CARDIO_CAT ? 'cardio' : 'strength' })));
   saveExercises();
-  // 트레이너용 화면에서 작성 중이던 기록은 오늘 기록으로 복사 (원본은 그대로)
-  const v1s = v1get('session');
-  if (Array.isArray(v1s) && v1s.length){
-    const items = v1s.map(e => {
-      const ex = exercises.find(x => x.name === e.name);
-      const rows = (e.rows || []).filter(r => r && !isEmptyRow(r)).map(r => ({ kg:r.kg ?? null, ea:r.ea ?? null, set:r.set ?? null }));
-      return ex && rows.length ? { exId:ex.id, name:ex.name, cat:ex.cat, type:'strength', rows } : null;
-    }).filter(Boolean);
-    if (items.length){
-      const s = { id:uid(), date:todayStr(), startedAt:new Date().toISOString(), endedAt:null, items };
-      sessions.push(s); draftId = s.id; kv.set('draft', s.id); persist(s);
-    }
-  }
+  relinkSessions(sessions).forEach(s => db.put(s));
+  kv.set('listVersion', LIST_VERSION);
+}
+// 기록 속 운동을 지금 목록에 다시 연결해요 (이름이 같으면 그 운동의 id·카테고리로). 바뀐 세션을 돌려줘요.
+function relinkSessions(list){
+  const changed = [];
+  list.forEach(s => {
+    let c = false;
+    s.items.forEach(it => {
+      const ex = exercises.find(e => e.name === it.name);
+      const cat = ex ? ex.cat : catOfName(it.name) || (CATEGORIES.includes(it.cat) ? it.cat : it.type === 'cardio' ? CARDIO_CAT : '기타');
+      const exId = ex ? ex.id : (it.exId || `x:${it.name}`);
+      if (it.cat !== cat || it.exId !== exId){ it.cat = cat; it.exId = exId; c = true; }
+    });
+    if (c) changed.push(s);
+  });
+  return changed;
 }
 
 /* ───────── 기타 ───────── */
@@ -1602,7 +1756,7 @@ $('introOk').onclick = () => { kv.set('intro', 1); closeSheet('introSheet'); };
   draftId = kv.get('draft');
   const saved = kv.get('exercises');
   if (Array.isArray(saved)) exercises = saved;
-  else firstRunSetup();
+  if (kv.get('listVersion') !== LIST_VERSION) applyCatalog();
   if (!kv.get('since')) kv.set('since', todayStr());
   rollover();
   renderToday();
