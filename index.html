@@ -2,6 +2,11 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<script>
+// 이 폰이 개인용 모드면 그리기 전에 개인용 화면(me.html)으로 바로 넘어가요.
+// 모드 값이 없으면(선생님 폰 포함 모든 기본값) 아래 트레이너용 화면이 그대로 열려요.
+try { if (localStorage.getItem('pt-log:mode') === 'personal') location.replace('me.html'); } catch (e) {}
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -46,7 +51,7 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 /* 헤더 + 카테고리 탭 */
 .head{position:sticky;top:0;z-index:5;background:var(--bg);padding-top:env(safe-area-inset-top);max-width:var(--app-w);margin:0 auto}
 .top{padding:14px 16px 10px;display:flex;align-items:flex-end;justify-content:space-between}
-.top h1{margin:0;font-size:28px;font-weight:800;letter-spacing:-.02em}
+.top h1{margin:0;font-size:28px;font-weight:800;letter-spacing:-.02em;-webkit-touch-callout:none}
 .top p{margin:2px 0 0;color:var(--muted);font-size:14px}
 .text-btn{font-size:16px;font-weight:600;color:var(--accent);padding:8px 4px}
 .tabs{display:flex;flex-wrap:nowrap;gap:5px;padding:0 16px 10px;border-bottom:1px solid var(--line)}
@@ -176,6 +181,7 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .toast.show.has-action{pointer-events:auto;padding:4px 6px 4px 16px}
 .toast-btn{flex:none;height:40px;padding:0 12px;border-radius:9px;font-weight:800;color:var(--hi)}
+.sheet-text{margin:4px 16px 0;font-size:16px;line-height:1.55;color:var(--muted);word-break:keep-all}
 </style>
 </head>
 <body>
@@ -252,6 +258,18 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
   <textarea class="restore-input" id="restoreInput" autocomplete="off" spellcheck="false"></textarea>
   <div class="sheet-actions" style="grid-template-columns:1fr">
     <button class="primary" id="restoreSaveBtn">이 내용으로 바꾸기</button>
+  </div>
+</section>
+
+<!-- 개인용 모드 전환 시트: 제목을 1초 길게 누를 때만 열려요 (화면에 버튼은 없음) -->
+<section class="sheet" id="modeSheet" role="dialog" aria-modal="true" aria-labelledby="modeTitle">
+  <div class="sheet-head">
+    <h2 id="modeTitle">개인용 모드로 바꿀까요?</h2>
+    <button class="text-btn" data-close>취소</button>
+  </div>
+  <p class="sheet-text">날짜별 기록과 캘린더가 있는 개인 운동일지 화면으로 바뀌어요. 지금 화면의 운동 목록과 작성 중인 기록은 그대로 남아요.</p>
+  <div class="sheet-actions" style="grid-template-columns:1fr">
+    <button class="primary" id="modeGoBtn">개인용 모드로 바꾸기</button>
   </div>
 </section>
 
@@ -652,6 +670,26 @@ $('restoreSaveBtn').onclick = () => {
     toast('백업 내용을 읽지 못했어요. 복사한 내용 전체를 붙여넣어 주세요');
   }
 };
+
+/* ───────── 개인용 모드 전환 (숨은 기능) ─────────
+   제목 'PT일지'를 1초 길게 누르면 전환 시트가 떠요. 트레이너용 화면에는 버튼이 늘지 않아요.
+   트레이너용 데이터(pt-log:v1:*)는 전환해도 건드리지 않아요. */
+(function(){
+  const h1 = document.querySelector('.top h1');
+  let timer = null, sx = 0, sy = 0;
+  const cancel = () => { clearTimeout(timer); timer = null; };
+  h1.addEventListener('pointerdown', e => {
+    sx = e.clientX; sy = e.clientY; cancel();
+    timer = setTimeout(() => { timer = null; if (!openId) openSheet('modeSheet'); }, 1000);
+  });
+  h1.addEventListener('pointermove', e => { if (timer && Math.hypot(e.clientX - sx, e.clientY - sy) > 10) cancel(); });
+  ['pointerup','pointercancel','pointerleave'].forEach(t => h1.addEventListener(t, cancel));
+  h1.addEventListener('contextmenu', e => e.preventDefault());
+  $('modeGoBtn').onclick = () => {
+    try { localStorage.setItem('pt-log:mode', 'personal'); } catch {}
+    location.replace('me.html');
+  };
+})();
 
 /* ───────── 기타 ───────── */
 let toastTimer;

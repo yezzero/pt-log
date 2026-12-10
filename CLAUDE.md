@@ -3,6 +3,22 @@
 헬스 트레이너가 PT 수업 후 회원에게 카톡으로 보내는 운동 기록을 빠르게 만들기 위한 PWA.
 claude.ai 채팅에서 기획·프로토타입까지 진행했고, 이 파일은 그 맥락을 이어받기 위한 요약이다.
 
+## 두 가지 모드 (v2, 2026-12)
+PT가 끝난 뒤 저장소 주인(예영)의 개인 운동일지 기능을 추가했다. 선생님 폰의 앱은 같은 주소라 업데이트되지만 화면·동작이 절대 바뀌면 안 된다.
+- **트레이너용 모드** = `index.html`. 모든 폰의 기본값. 아래 '확정된 결정'은 이 모드 기준이며 그대로 유지한다.
+  - index.html에 추가된 것은 두 가지뿐: `<head>` 맨 앞 리다이렉트 한 줄, 제목 'PT일지' 1초 길게 누르기 → 전환 시트(`#modeSheet`). 화면에 보이는 버튼은 늘리지 않는다.
+  - 저장소는 `pt-log:v1:*` 그대로. 개인용 기능을 index.html에 넣지 않는다.
+- **개인용 모드** = `me.html` (별도 파일). `localStorage['pt-log:mode'] === 'personal'`이면 index.html이 그리기 전에 `location.replace('me.html')`.
+  - 하단 탭: 오늘 / 내 기록(캘린더) / 설정. 헤더에 '개인용' 배지, 캘린더에 "회원 관리용이 아니에요" 안내, 처음 켤 때 안내 시트 한 번.
+  - 무게: 칩 대신 숫자패드 시트(±0.5·±1·±2.5·±5, 맨몸·빈바). 숫자를 처음 누르면 기존 값을 지우고, 조절 버튼은 더한다. ea·set은 칩 그대로.
+  - 유산소: '유산소' 카테고리(기본 '인클라인'). 속도(±0.1) × (구간 1~3개: 경사·분) × 반복. 마지막 저장값이 기본(처음엔 3.0, 14/2분 + 20/3분, 6회). 캘린더엔 반복 대신 총 시간과 경사별 시간만.
+    텍스트: `속도3 (경사14 2분 + 경사20 3분) × 6회 = 30분`
+  - 기록 = 세션 {id, date, startedAt, endedAt, items}. 탭할 때마다 자동 저장. '기록 정리하기' → 텍스트 복사/공유 + '기록 마치기'(되돌리기 가능). 날짜가 바뀌면 마치지 않은 기록은 원래 날짜에 보관.
+  - 캘린더: 월(기본)/주. 운동량 = 세트 수(set 비어 있으면 1). 월은 세트 수로 칸 색 농도 + 유산소 점. 주는 요일별 세트 막대 + 유산소 한 줄(경사별 분) + 부위별 비율. 날짜를 누르면 그날 세션(복사·수정·삭제).
+  - 저장: 세션은 IndexedDB `pt-log-v2`/`sessions`, 나머지는 `pt-log:v2:*`(exercises, draft, cardioLast, lastBackup, since, intro). v1은 처음 켤 때 운동 목록·작성 중 기록을 **복사만** 하고 쓰지 않는다.
+  - 백업: 설정 탭에서 JSON 파일 내보내기(공유 시트, 안 되면 다운로드)/불러오기(v1 텍스트 백업도 읽음). 처음 쓴 날이나 마지막 백업에서 30일이 지나면 설정 탭에 빨간 점.
+- 배포할 때마다 **트레이너용 모드가 전과 똑같이 동작하는지 먼저 확인**할 것.
+
 ## 배경
 - 트레이너는 수업 중 종이에 운동별 중량/횟수/세트를 적고, 나중에 폰으로 직접 타이핑해 카톡으로 보낸다.
 - 한글·숫자·영어 자판 전환이 번거로워 전송이 자주 밀린다. 회원도 트레이너도 불편.
@@ -44,9 +60,10 @@ claude.ai 채팅에서 기획·프로토타입까지 진행했고, 이 파일은
 - 하단 여백: `--safe-b = max(safe-area-inset-bottom, 16px)`. PWA가 아닌 일반 브라우저에서도 하단 버튼이 화면 끝에 붙지 않게.
 
 ## 파일 구조 (저장소 루트 = 배포 루트)
-- `index.html` — 앱 전체 (HTML/CSS/JS 한 파일). 맨 위 상수 `CATEGORIES`, `KG_PRESETS`, `EA_PRESETS`, `SET_PRESETS`, `STEP`, `DEFAULT_EXERCISES`로 설정.
+- `index.html` — 트레이너용 모드 (HTML/CSS/JS 한 파일). 맨 위 상수 `CATEGORIES`, `KG_PRESETS`, `EA_PRESETS`, `SET_PRESETS`, `STEP`, `DEFAULT_EXERCISES`로 설정.
+- `me.html` — 개인용 모드 (한 파일). 맨 위 상수 `CATEGORIES`, `KG_ADJ`, `SPEED_ADJ`, `DEFAULT_CARDIO`, `DEFAULT_EXERCISES`, `BACKUP_REMIND_DAYS`.
 - `manifest.webmanifest` — PWA 매니페스트 (이름 "PT 운동일지", 짧은 이름 "PT일지").
-- `sw.js` — 서비스워커.
+- `sw.js` — 서비스워커. `SHELL`에 me.html 포함.
 - `icons/` — apple-touch-icon(180), 192, 512, maskable 512.
 - `.nojekyll` — GitHub Pages가 Jekyll 처리 없이 파일을 그대로 배포하게.
 - `.claude/launch.json` — 로컬 미리보기 서버(python http.server 8765). git에는 올리지 않음.
