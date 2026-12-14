@@ -208,7 +208,7 @@ button:disabled{cursor:default}
   #padSheet .primary{height:48px}
 }
 
-/* ── 인클라인 카드 ── */
+/* ── 유산소 카드 ── */
 .cd-wrap{padding:0 16px 4px}
 .cd-row{display:flex;align-items:center;gap:6px;padding:6px 0}
 .cd-label{width:40px;flex:none;font-size:15px;font-weight:700;color:var(--muted)}
@@ -226,6 +226,12 @@ button:disabled{cursor:default}
 .mini{display:grid;grid-template-columns:42px 1fr 42px;gap:4px}
 .mini .cd-step{width:auto;font-size:20px}
 .mini .cd-val{font-size:20px}
+/* 아주 좁은 폰(320px)에서는 구간 스테퍼 버튼을 줄여서 '10분'이 칸 안에 들어가게 */
+@media (max-width:360px){
+  .mini{grid-template-columns:34px 1fr 34px;gap:3px}
+  .mini .cd-val{font-size:18px}
+  .mini .cd-val small{font-size:12px}
+}
 .seg-add{width:100%;height:44px;border-radius:12px;border:1.5px dashed var(--line);font-size:15px;font-weight:700;color:var(--muted);margin:2px 0}
 .cd-total{margin:10px 16px 0;padding:10px 14px;border-radius:14px;background:color-mix(in srgb,var(--accent) 12%,var(--surface));display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 .cd-total strong{font-size:19px;font-weight:800}
@@ -237,6 +243,20 @@ button:disabled{cursor:default}
   font:600 17px/1.55 -apple-system,"Apple SD Gothic Neo",sans-serif;white-space:pre-wrap;
   overflow-y:auto;max-height:44vh;max-height:44dvh;-webkit-user-select:text;user-select:text;
 }
+
+/* 운동 순서 바꾸기 */
+.out-tools{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 16px 8px;font-size:14px;font-weight:700;color:var(--muted)}
+.order-btn{flex:none;height:36px;padding:0 12px;border-radius:10px;border:1.5px solid var(--accent);color:var(--accent);font-size:14px;font-weight:800}
+.order-btn.on{background:var(--accent);color:var(--on-accent)}
+.order{margin:0 16px;overflow-y:auto;max-height:44vh;max-height:44dvh}
+.ord{display:flex;align-items:center;gap:6px;height:56px;margin-bottom:6px;padding:0 6px 0 12px;border-radius:14px;background:var(--surface-2);transition:background .4s}
+.ord.moved{background:color-mix(in srgb,var(--accent) 20%,var(--surface));transition:none}
+.ord-n{flex:none;width:24px;height:24px;border-radius:12px;display:grid;place-items:center;background:var(--accent);color:var(--on-accent);font-size:13px;font-weight:800}
+.ord-name{flex:1;min-width:0;font-size:17px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ord-name small{margin-left:6px;font-size:13px;font-weight:600;color:var(--muted)}
+.ord button{flex:none;width:44px;height:44px;border-radius:12px;background:var(--surface);color:var(--ink);display:grid;place-items:center}
+.ord button:disabled{opacity:.3}
+.ord svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 
 /* ── 입력 ── */
 .field-label{margin:12px 16px 8px;font-size:14px;font-weight:700;color:var(--muted)}
@@ -302,6 +322,7 @@ button:disabled{cursor:default}
 .wk-n{width:52px;flex:none;text-align:right;font-size:14px;font-weight:700}
 .wk-n.zero{color:var(--muted);font-weight:600}
 .wk-cardio{margin:6px 0 0 68px;font-size:13px;font-weight:600;line-height:1.5;color:var(--ink)}
+.wk-cardio + .wk-cardio{margin-top:2px}
 .wk-cardio::before{content:"";display:inline-block;width:7px;height:7px;border-radius:4px;background:var(--hi);margin-right:6px;vertical-align:1px}
 .nw{white-space:nowrap}
 .ratio{margin-top:14px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px}
@@ -444,10 +465,10 @@ button:disabled{cursor:default}
   </div>
 </section>
 
-<!-- 인클라인(유산소) 시트 -->
+<!-- 유산소 시트 (인클라인 · 천국의계단 · 시간만) -->
 <section class="sheet" id="cardioSheet" role="dialog" aria-modal="true" aria-labelledby="cardioTitle">
   <div class="sheet-head">
-    <h2 id="cardioTitle">인클라인</h2>
+    <h2 id="cardioTitle"></h2>
     <button class="text-btn" data-close>닫기</button>
   </div>
   <div class="sheet-body"><div class="cd-wrap" id="cardioBody"></div></div>
@@ -461,7 +482,12 @@ button:disabled{cursor:default}
     <h2 id="outTitle">오늘 기록</h2>
     <button class="text-btn" data-close>닫기</button>
   </div>
+  <div class="out-tools" id="outTools">
+    <span id="outHint"></span>
+    <button class="order-btn" id="orderBtn" aria-pressed="false">순서 바꾸기</button>
+  </div>
   <pre class="out" id="outText"></pre>
+  <div class="order" id="orderList" hidden></div>
   <div class="sheet-actions">
     <button class="secondary" id="copyBtn">복사하기</button>
     <button class="secondary share" id="shareBtn">공유하기</button>
@@ -538,8 +564,15 @@ const SPEED_ADJ    = [0.1, 0.5, 1];
 const INT_ADJ      = [1, 5];
 const MAX_SEGMENTS = 3;
 const DEFAULT_CARDIO = { speed:3, segments:[{incline:14, min:2},{incline:20, min:3}], reps:6 };
-// 운동 목록 (카톡 기록에서 고른 53개). 바꾸면 LIST_VERSION을 올려요 → 개인용 모드에서 한 번 새 목록으로 바뀌어요.
-const LIST_VERSION = 3;
+const DEFAULT_STAIRS = { segments:[{level:5, min:10}] };
+const DEFAULT_TIME_MIN = 30;
+// 유산소 입력 방식: 인클라인 = 속도 × (경사·분) × 반복, 천국의계단 = 단계·분 구간, 나머지(댄스 등) = 시간만
+const CARDIO_KINDS = { '인클라인':'incline', '천국의계단':'stairs' };
+// 운동 목록 (카톡 기록에서 고른 53개 + 유산소 2개).
+// LIST_VERSION이 3보다 낮으면(처음 켤 때 포함) 개인용 모드에서 한 번 목록을 통째로 CATALOG로 바꾸고,
+// 그 뒤 버전은 LIST_ADDED에 적은 운동만 더해요 (직접 넣거나 뺀 운동은 그대로).
+const LIST_VERSION = 4;
+const LIST_ADDED = { 4: { '유산소':['댄스','천국의계단'] } };
 const CATALOG = {
   '하체':['굿모닝엑서사이즈','덤벨데드리프트','덤벨와이드스쿼트','데드리프트','런지','레그프레스','리버스브이스쿼트','백런지','불가리안스플릿스쿼트','스플릿스쿼트','원레그리버스브이스쿼트','이너타이','티바스쿼트'],
   '힙':['몬스터글루트','아웃타이 누워서','아웃타이 숙여서','힙쓰러스트'],
@@ -547,7 +580,7 @@ const CATALOG = {
   '가슴':['디클라인체스트프레스','딥스','벤치체스트프레스','벤치플라이','인클라인덤벨플라이','인클라인덤벨프레스','인클라인체스트프레스','체스트프레스','플라이'],
   '어깨·팔':['덤벨컬','덤벨컬&킥백','리어델트','사이드레터럴레이즈','오버헤드프레스','케이블컬','페이스풀','프레스다운','프론트&사이드레이즈','프론트레이즈','해머컬&킥백'],
   '전신':['데빌프레스','덤벨클린프레스','케틀벨스윙'],
-  '유산소':['인클라인'],
+  '유산소':['댄스','인클라인','천국의계단'],
   '기타':['크런치']
 };
 const CAT_COLORS = { '하체':'var(--accent)', '힙':'var(--c-hip)', '등':'var(--c-back)', '가슴':'var(--c-chest)', '어깨·팔':'var(--c-arm)', '전신':'var(--c-full)', '기타':'var(--c-etc)' };
@@ -699,10 +732,17 @@ function pruneDraft(){
 /* ───────── 계산 ───────── */
 function rowSets(r){ return isEmptyRow(r) ? 0 : (r.set ?? 1); }
 function itemSets(it){ return it.type === 'strength' ? it.rows.reduce((a, r) => a + rowSets(r), 0) : 0; }
+// 예전 기록에는 kind가 없어요: 구간이 있으면 인클라인, 없으면 시간만(카톡에서 가져온 유산소)
+const cardioKind = c => c.kind || (c.segments && c.segments.length ? 'incline' : 'time');
 function calcCardio(c){
-  // 카톡에서 가져온 유산소는 구간 없이 총 시간만 있어요
-  if (!c.segments || !c.segments.length) return { totalMin: round1(c.totalMin || 0), byIncline:{} };
+  const kind = cardioKind(c);
+  if (kind === 'time') return { totalMin: round1(c.totalMin || 0), byIncline:{} };
   const per = c.segments.reduce((a, s) => a + (s.min || 0), 0);
+  if (kind === 'stairs'){
+    // 평균 단계 = 시간으로 가중한 평균
+    const lv = c.segments.reduce((a, s) => a + s.level * (s.min || 0), 0);
+    return { totalMin: round1(per), byIncline:{}, avgLevel: per ? round1(lv / per) : 0, levelMin: lv };
+  }
   const totalMin = round1(per * c.reps);
   const byIncline = {};
   c.segments.forEach(s => { byIncline[s.incline] = round1((byIncline[s.incline] || 0) + (s.min || 0) * c.reps); });
@@ -716,13 +756,19 @@ function rowText(r){
   ].filter(Boolean).join(' ');
 }
 function cardioLine(c){
-  if (!c.segments || !c.segments.length) return `${fmtNum(calcCardio(c).totalMin)}분`;
+  const kind = cardioKind(c);
+  const { totalMin, avgLevel } = calcCardio(c);
+  if (kind === 'time') return `${fmtNum(totalMin)}분`;
+  if (kind === 'stairs'){
+    const st = c.segments.map(s => `${fmtNum(s.level)}단계 ${fmtNum(s.min)}분`);
+    return st.length > 1 ? `${st.join(' + ')} = 평균 ${fmtNum(avgLevel)}단계 × ${fmtNum(totalMin)}분` : st[0];
+  }
   const segs = c.segments.map(s => `경사${fmtNum(s.incline)} ${fmtNum(s.min)}분`);
   const sp = `속도${fmtNum(c.speed)}`;
-  const { totalMin } = calcCardio(c);
   if (c.reps > 1) return `${sp} (${segs.join(' + ')}) × ${c.reps}회 = ${fmtNum(totalMin)}분`;
   return segs.length > 1 ? `${sp} ${segs.join(' + ')} = ${fmtNum(totalMin)}분` : `${sp} ${segs[0]}`;
 }
+const itemMeta = it => it.type === 'cardio' ? `${fmtNum(calcCardio(it).totalMin)}분` : `${itemSets(it)}세트`;
 function itemLines(it){
   if (it.type === 'cardio') return [it.name, cardioLine(it)];
   const rows = it.rows.filter(r => !isEmptyRow(r));
@@ -750,13 +796,16 @@ function lastRecord(name, s){
 function dayAgg(date){
   const list = sessions.filter(s => s.date === date && s.items.length)
                        .sort((a,b) => startMs(a) - startMs(b));
-  const agg = { sessions:list, sets:0, cardioMin:0, byIncline:{}, byCat:{}, cardioNames:new Set(), pt:list.some(s => s.src === 'pt') };
+  // cardio: 운동 이름별 {min, byIncline, lvMin(단계×분), lvBase(단계를 적은 분)}
+  const agg = { sessions:list, sets:0, cardioMin:0, cardio:{}, byCat:{}, pt:list.some(s => s.src === 'pt') };
   list.forEach(s => s.items.forEach(it => {
     if (it.type === 'cardio'){
-      const { totalMin, byIncline } = calcCardio(it);
+      const { totalMin, byIncline, levelMin } = calcCardio(it);
       agg.cardioMin = round1(agg.cardioMin + totalMin);
-      for (const k in byIncline) agg.byIncline[k] = round1((agg.byIncline[k] || 0) + byIncline[k]);
-      agg.cardioNames.add(it.name);
+      const c = agg.cardio[it.name] || (agg.cardio[it.name] = { min:0, byIncline:{}, lvMin:0, lvBase:0 });
+      c.min = round1(c.min + totalMin);
+      for (const k in byIncline) c.byIncline[k] = round1((c.byIncline[k] || 0) + byIncline[k]);
+      if (levelMin){ c.lvMin += levelMin; c.lvBase += totalMin; }
     } else {
       const n = itemSets(it);
       agg.sets += n;
@@ -796,8 +845,7 @@ function tileHTML(ex){
   const s = cur();
   const idx = s ? s.items.findIndex(i => i.exId === ex.id) : -1;
   const it = idx >= 0 ? s.items[idx] : null;
-  let meta = '';
-  if (it) meta = it.type === 'cardio' ? `${fmtNum(calcCardio(it).totalMin)}분` : `${itemSets(it)}세트`;
+  const meta = it ? itemMeta(it) : '';
   return `<button class="tile ${it ? 'is-logged' : ''}" data-ex="${esc(ex.id)}" aria-label="${esc(ex.name)}">
     ${it ? `<span class="tile-order">${idx + 1}</span>` : ''}
     <span class="tile-name ${/\s/.test(ex.name) ? '' : 'one-word'}">${esc(ex.name)}</span>
@@ -851,7 +899,9 @@ $('list').addEventListener('click', e => {
 });
 $('finishBtn').onclick = () => {
   if (editingId) return endEdit();
-  openSheet('outSheet', () => { $('outText').textContent = sessionText(cur()); $('outTitle').textContent = `${fmtMD(cur().date)} 기록`; });
+  outOrdering = false;
+  onClose.outSheet = renderToday;   // 순서를 바꿨으면 타일 번호도 맞춰요
+  openSheet('outSheet', renderOut);
 };
 $('editDoneTop').onclick = () => endEdit();
 
@@ -1162,26 +1212,55 @@ $('padOk').onclick = () => {
   p.onDone(v, p.side);
 };
 
-/* ───────── 인클라인(유산소) ───────── */
-let cd = null;   // 시트에서 고치는 중인 값 {exId, name, speed, segments, reps, existed}
+/* ───────── 유산소 ─────────
+   인클라인: 속도 × (경사·분 구간 1~3개) × 반복 / 천국의계단: 단계·분 구간 1~3개 / 댄스 등: 시간만 */
+let cd = null;   // 시트에서 고치는 중인 값 {kind, exId, name, existed, speed, reps, segments, total}
+const CD_STEP = { speed:0.1, reps:1, incline:1, min:1, level:1, total:5 };
+const CD_LIM  = { speed:[0.1, 30], reps:[1, 99], incline:[0, 40], min:[0.5, 180], level:[1, 30], total:[1, 300] };
+const CD_INT  = ['reps', 'level'];               // 정수만 받는 값
+const CD_TOP  = ['speed', 'reps', 'total'];      // 구간 밖의 값
+// 이름으로 정해진 방식이 없으면(직접 넣은 유산소) 시간만. 예전에 인클라인처럼 적은 기록이 있으면 그 방식을 따라요.
+const kindOfEx = (ex, it) => CARDIO_KINDS[ex.name] || (it && cardioKind(it) === 'incline' ? 'incline' : 'time');
 function openCardio(ex){
   const it = itemOf(ex.id);
-  const base = it && it.segments && it.segments.length ? it : (kv.get('cardioLast') || DEFAULT_CARDIO);
-  cd = { exId:ex.id, name:ex.name, speed:base.speed, reps:base.reps,
-         segments:base.segments.map(s => ({ ...s })), existed:!!it };
+  const kind = kindOfEx(ex, it);
+  const same = it && cardioKind(it) === kind ? it : null;   // 지금 기록이 같은 방식이면 그 값으로, 아니면 마지막 저장값
+  cd = { kind, exId:ex.id, name:ex.name, existed:!!it };
+  if (kind === 'incline'){
+    const base = same || kv.get('cardioLast') || DEFAULT_CARDIO;
+    Object.assign(cd, { speed:base.speed, reps:base.reps, segments:base.segments.map(s => ({ incline:s.incline, min:s.min })) });
+  } else if (kind === 'stairs'){
+    const base = same || kv.get('stairsLast') || DEFAULT_STAIRS;
+    cd.segments = base.segments.map(s => ({ level:s.level, min:s.min }));
+  } else {
+    const last = (kv.get('timeLast') || {})[ex.name];
+    cd.total = same ? same.totalMin : typeof last === 'number' ? last : DEFAULT_TIME_MIN;
+  }
   $('cardioTitle').textContent = ex.name;
   renderCardio();
   openSheet('cardioSheet');
 }
+// 시트 값 → 저장할 기록
+function cdData(){
+  const d = { exId:cd.exId, name:cd.name, type:'cardio', kind:cd.kind };
+  if (cd.kind === 'incline') Object.assign(d, { speed:cd.speed, reps:cd.reps, segments:cd.segments.map(s => ({ ...s })) });
+  else if (cd.kind === 'stairs') d.segments = cd.segments.map(s => ({ ...s }));
+  else Object.assign(d, { segments:[], totalMin:cd.total });
+  const { totalMin, byIncline } = calcCardio(d);
+  d.totalMin = totalMin;
+  if (cd.kind === 'incline') d.byIncline = byIncline;
+  return d;
+}
 function stepper(key, label, valueText, unit){
+  const n = fmtNum(CD_STEP[key]);
   return `<div class="cd-row">
     <span class="cd-label">${label}</span>
-    <button class="cd-step" data-cd="${key}" data-d="-1" aria-label="${label} 줄이기">${key === 'speed' ? '−0.1' : '−1'}</button>
+    <button class="cd-step" data-cd="${key}" data-d="-1" aria-label="${label} 줄이기">−${n}</button>
     <button class="cd-val" data-cdpad="${key}" aria-label="${label} 숫자로 입력">${valueText}<small>${unit}</small></button>
-    <button class="cd-step" data-cd="${key}" data-d="1" aria-label="${label} 늘리기">${key === 'speed' ? '+0.1' : '+1'}</button>
+    <button class="cd-step" data-cd="${key}" data-d="1" aria-label="${label} 늘리기">+${n}</button>
   </div>`;
 }
-// 구간 안의 경사·시간은 나란히 놓는 작은 스테퍼
+// 구간 안의 두 값은 나란히 놓는 작은 스테퍼
 function mini(key, label, valueText, unit){
   return `<div><span class="mini-label">${label}</span><div class="mini">
     <button class="cd-step" data-cd="${key}" data-d="-1" aria-label="${label} 줄이기">−</button>
@@ -1189,32 +1268,44 @@ function mini(key, label, valueText, unit){
     <button class="cd-step" data-cd="${key}" data-d="1" aria-label="${label} 늘리기">+</button>
   </div></div>`;
 }
-function renderCardio(){
-  const { totalMin, byIncline } = calcCardio(cd);
-  $('cardioBody').innerHTML =
-    stepper('speed', '속도', cd.speed.toFixed(1), '') +
-    cd.segments.map((s, i) => `<div class="seg-card">
+function segCards(fields){
+  return cd.segments.map((s, i) => `<div class="seg-card">
       <div class="seg-head"><span>구간 ${i+1}</span>${cd.segments.length > 1 ? `<button data-segdel="${i}">삭제</button>` : ''}</div>
-      <div class="seg-pair">${mini(`incline:${i}`, '경사', fmtNum(s.incline), '')}${mini(`min:${i}`, '시간', fmtNum(s.min), '분')}</div>
+      <div class="seg-pair">${fields(s, i)}</div>
     </div>`).join('') +
-    (cd.segments.length < MAX_SEGMENTS ? `<button class="seg-add" data-segadd>+ 구간 추가</button>` : '') +
-    stepper('reps', '반복', String(cd.reps), '회');
-  $('cardioTotal').innerHTML = `<strong>총 ${fmtNum(totalMin)}분</strong><span>${inclineText(byIncline) || '시간을 넣어 주세요'}</span>`;
+    (cd.segments.length < MAX_SEGMENTS ? `<button class="seg-add" data-segadd>+ 구간 추가</button>` : '');
+}
+function renderCardio(){
+  const { totalMin, byIncline, avgLevel } = calcCardio(cdData());
+  let body, sub;
+  if (cd.kind === 'incline'){
+    body = stepper('speed', '속도', cd.speed.toFixed(1), '') +
+      segCards((s, i) => mini(`incline:${i}`, '경사', fmtNum(s.incline), '') + mini(`min:${i}`, '시간', fmtNum(s.min), '분')) +
+      stepper('reps', '반복', String(cd.reps), '회');
+    sub = inclineText(byIncline);
+  } else if (cd.kind === 'stairs'){
+    body = segCards((s, i) => mini(`level:${i}`, '단계', fmtNum(s.level), '') + mini(`min:${i}`, '시간', fmtNum(s.min), '분'));
+    sub = cd.segments.length > 1 ? `평균 ${fmtNum(avgLevel)}단계` : '';
+  } else {
+    body = stepper('total', '시간', fmtNum(cd.total), '분');
+    sub = '';
+  }
+  $('cardioBody').innerHTML = body;
+  $('cardioTotal').innerHTML = `<strong>총 ${fmtNum(totalMin)}분</strong>${sub ? `<span>${sub}</span>` : ''}`;
   $('cardioActions').className = cd.existed ? 'sheet-actions' : 'sheet-actions one';
   $('cardioActions').innerHTML =
     (cd.existed ? `<button class="secondary danger" id="cdDelete">기록 지우기</button>` : '') +
     `<button class="${cd.existed ? 'secondary go' : 'primary go'}" id="cdSave" ${totalMin > 0 ? '' : 'disabled'}>저장</button>`;
 }
 function cdGet(key){
-  if (key === 'speed' || key === 'reps') return cd[key];
+  if (CD_TOP.includes(key)) return cd[key];
   const [f, i] = key.split(':'); return cd.segments[Number(i)][f];
 }
 function cdSet(key, v){
-  const lim = { speed:[0.1, 30], reps:[1, 99], incline:[0, 40], min:[0.5, 180] };
   const f = key.split(':')[0];
-  const [lo, hi] = lim[f];
-  v = Math.min(hi, Math.max(lo, f === 'reps' ? Math.round(v) : round1(v)));
-  if (f === 'speed' || f === 'reps') cd[f] = v;
+  const [lo, hi] = CD_LIM[f];
+  v = Math.min(hi, Math.max(lo, CD_INT.includes(f) ? Math.round(v) : round1(v)));
+  if (CD_TOP.includes(f)) cd[f] = v;
   else cd.segments[Number(key.split(':')[1])][f] = v;
 }
 $('cardioSheet').addEventListener('click', e => {
@@ -1223,16 +1314,16 @@ $('cardioSheet').addEventListener('click', e => {
   const pv = e.target.closest('[data-cdpad]');
   if (st){
     const key = st.dataset.cd, f = key.split(':')[0];
-    cdSet(key, cdGet(key) + Number(st.dataset.d) * (f === 'speed' ? 0.1 : 1));
+    cdSet(key, cdGet(key) + Number(st.dataset.d) * CD_STEP[f]);
     return renderCardio();
   }
   if (pv){
     const key = pv.dataset.cdpad, f = key.split(':')[0];
-    const names = { speed:'속도', incline:'경사', min:'구간 시간', reps:'반복 횟수' };
-    const units = { speed:'', incline:'', min:'분', reps:'회' };
+    const names = { speed:'속도', incline:'경사', min:'구간 시간', reps:'반복 횟수', level:'단계', total:'시간' };
+    const units = { speed:'', incline:'', min:'분', reps:'회', level:'단계', total:'분' };
     return openPad({
-      title:names[f], value:cdGet(key), unit:units[f],
-      adj: f === 'speed' ? SPEED_ADJ : INT_ADJ, decimals: f === 'reps' ? 0 : 1,
+      title:`${cd.name} ${names[f]}`, value:cdGet(key), unit:units[f],
+      adj: f === 'speed' ? SPEED_ADJ : INT_ADJ, decimals: CD_INT.includes(f) ? 0 : 1,
       onDone: v => { if (v != null && typeof v === 'number') cdSet(key, v); renderCardio(); }
     });
   }
@@ -1249,17 +1340,18 @@ $('cardioSheet').addEventListener('click', e => {
 function saveCardio(){
   const s = ensureCur();
   const ex = exercises.find(x => x.id === cd.exId);
-  const { totalMin, byIncline } = calcCardio(cd);
-  const data = { exId:cd.exId, name:cd.name, cat:ex ? ex.cat : CARDIO_CAT, type:'cardio',
-                 speed:cd.speed, reps:cd.reps, segments:cd.segments.map(x => ({ ...x })), totalMin, byIncline };
+  const data = { ...cdData(), cat: ex ? ex.cat : CARDIO_CAT };
   const i = s.items.findIndex(x => x.exId === cd.exId);
   if (i >= 0) s.items[i] = data; else s.items.push(data);
-  kv.set('cardioLast', { speed:cd.speed, reps:cd.reps, segments:data.segments });
+  // 다음에 열 때 기본값: 방식마다 마지막 저장값
+  if (cd.kind === 'incline') kv.set('cardioLast', { speed:cd.speed, reps:cd.reps, segments:data.segments });
+  else if (cd.kind === 'stairs') kv.set('stairsLast', { segments:data.segments });
+  else kv.set('timeLast', { ...(kv.get('timeLast') || {}), [cd.name]:data.totalMin });
   persist(s);
   cd = null;
   closeSheet('cardioSheet');
   renderToday();
-  toast(`${data.name} ${fmtNum(totalMin)}분 저장했어요`);
+  toast(`${data.name} ${fmtNum(data.totalMin)}분 저장했어요`);
 }
 function deleteCardio(){
   const s = cur();
@@ -1271,6 +1363,48 @@ function deleteCardio(){
 }
 
 /* ───────── 기록 정리 · 마치기 ───────── */
+// 운동 순서 바꾸기: 텍스트 대신 운동 목록을 보여주고 ↑↓로 옮겨요 (옮길 때마다 저장)
+let outOrdering = false;
+const ARROW = { '-1':'<path d="M6 15l6-6 6 6"/>', '1':'<path d="M6 9l6 6 6-6"/>' };
+function renderOut(moved){
+  const s = cur();
+  const items = s ? s.items : [];
+  const ordering = outOrdering && items.length > 1;
+  $('outTitle').textContent = s ? `${fmtMD(s.date)} 기록` : '기록';
+  $('outText').textContent = s ? sessionText(s) : '';
+  $('outTools').hidden = items.length < 2;
+  $('outHint').textContent = ordering ? '화살표로 옮겨요' : `운동 ${items.length}개`;
+  const ob = $('orderBtn');
+  ob.textContent = ordering ? '순서 완료' : '순서 바꾸기';
+  ob.classList.toggle('on', ordering);
+  ob.setAttribute('aria-pressed', String(ordering));
+  $('outText').hidden = ordering;
+  $('orderList').hidden = !ordering;
+  if (!ordering) return;
+  const btn = (i, d, label, off) =>
+    `<button data-mv="${i}" data-d="${d}" aria-label="${label}" ${off ? 'disabled' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${ARROW[d]}</svg></button>`;
+  $('orderList').innerHTML = items.map((it, i) => `<div class="ord ${i === moved ? 'moved' : ''}">
+      <span class="ord-n">${i + 1}</span>
+      <span class="ord-name">${esc(it.name)}<small>${itemMeta(it)}</small></span>
+      ${btn(i, -1, `${esc(it.name)} 위로`, i === 0)}${btn(i, 1, `${esc(it.name)} 아래로`, i === items.length - 1)}
+    </div>`).join('');
+  if (moved != null){
+    const el = $('orderList').children[moved];
+    el.scrollIntoView({ block:'nearest' });
+    requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove('moved')));
+  }
+}
+$('orderBtn').onclick = () => { outOrdering = !outOrdering; renderOut(); };
+$('orderList').addEventListener('click', e => {
+  const b = e.target.closest('[data-mv]');
+  const s = cur();
+  if (!b || !s) return;
+  const i = Number(b.dataset.mv), j = i + Number(b.dataset.d);
+  if (j < 0 || j >= s.items.length) return;
+  [s.items[i], s.items[j]] = [s.items[j], s.items[i]];
+  persist(s);
+  renderOut(j);
+});
 async function copyText(text, msg){
   try { await navigator.clipboard.writeText(text); }
   catch {
@@ -1352,12 +1486,15 @@ function renderStats(dates){
     <div class="stat"><b>${fmtNum(mins)}분</b><span>유산소</span></div>
   </div>`;
 }
+// 주 보기의 유산소: 운동마다 한 줄 (인클라인은 경사별 분, 천국의계단은 평균 단계)
 function cardioSummary(a){
-  if (!a.cardioMin) return '';
-  const name = a.cardioNames.size === 1 ? [...a.cardioNames][0] : '유산소';
-  // 줄이 바뀌어도 '경사20 18분'처럼 한 덩어리는 끊기지 않게
-  return [`${esc(name)} ${fmtNum(a.cardioMin)}분`, ...inclineParts(a.byIncline)]
-    .map(t => `<span class="nw">${t}</span>`).join(' · ');
+  return Object.keys(a.cardio).filter(n => a.cardio[n].min > 0).map(n => {
+    const c = a.cardio[n];
+    const parts = [`${esc(n)} ${fmtNum(c.min)}분`, ...inclineParts(c.byIncline)];
+    if (c.lvBase) parts.push(`평균 ${fmtNum(c.lvMin / c.lvBase)}단계`);
+    // 줄이 바뀌어도 '경사20 18분'처럼 한 덩어리는 끊기지 않게
+    return `<div class="wk-cardio">${parts.map(t => `<span class="nw">${t}</span>`).join(' · ')}</div>`;
+  }).join('');
 }
 function renderDayBox(){
   const a = dayAgg(selDate);
@@ -1422,7 +1559,7 @@ function renderCal(){
           <span class="wk-track"><span class="wk-fill" style="display:block;width:${a.sets / max * 100}%"></span></span>
           <span class="wk-n ${a.sets ? '' : 'zero'}">${a.sets ? `${a.sets}세트` : '–'}</span>
         </div>
-        ${cs ? `<div class="wk-cardio">${cs}</div>` : ''}
+        ${cs}
       </button>`;
     }).join('');
     const byCat = {}; let catTotal = 0;
@@ -1574,7 +1711,8 @@ function removeExercise(id){
 async function exportBackup(){
   const data = { app:'pt-log', v:2, exportedAt:new Date().toISOString(),
                  exercises: exercises.map(({ name, cat, type }) => ({ name, cat, type })),
-                 sessions: sessions.filter(s => s.items.length), cardioLast: kv.get('cardioLast') };
+                 sessions: sessions.filter(s => s.items.length),
+                 cardioLast: kv.get('cardioLast'), stairsLast: kv.get('stairsLast'), timeLast: kv.get('timeLast') };
   const name = `pt-log-${todayStr()}.json`;
   const text = JSON.stringify(data);
   const file = new File([text], name, { type:'application/json' });
@@ -1627,6 +1765,11 @@ $('importFile').addEventListener('change', async () => {
       if (sessList) await db.replaceAll(sessions);
       else changed.forEach(s => db.put(s));
       if (data.cardioLast && validCardio(data.cardioLast) && data.cardioLast.segments.length) kv.set('cardioLast', data.cardioLast);
+      if (data.stairsLast && validCardio({ ...data.stairsLast, kind:'stairs' }) && data.stairsLast.segments.length) kv.set('stairsLast', data.stairsLast);
+      if (data.timeLast && typeof data.timeLast === 'object'){
+        const t = Object.fromEntries(Object.entries(data.timeLast).filter(([, v]) => typeof v === 'number' && v > 0));
+        if (Object.keys(t).length) kv.set('timeLast', t);
+      }
       renderSettings();
       toast('백업을 불러왔어요');
     }
@@ -1655,6 +1798,7 @@ function importHistory(data){
 function validCardio(c){
   if (!c || !Array.isArray(c.segments)) return false;
   if (!c.segments.length) return typeof c.totalMin === 'number' && c.totalMin > 0;   // 총 시간만 있는 기록
+  if (c.kind === 'stairs') return c.segments.every(s => typeof s.level === 'number' && typeof s.min === 'number');
   return typeof c.speed === 'number' && typeof c.reps === 'number'
     && c.segments.every(s => typeof s.incline === 'number' && typeof s.min === 'number');
 }
@@ -1724,12 +1868,25 @@ document.addEventListener('visibilitychange', () => {
 });
 
 /* ───────── 운동 목록 ─────────
-   LIST_VERSION이 바뀌면(이 화면을 처음 켤 때 포함) 운동 목록을 CATALOG로 통째로 바꿔요.
+   처음 켜거나 목록 버전이 3보다 낮으면 운동 목록을 CATALOG로 통째로 바꾸고, 그 뒤 버전은 새 운동만 더해요.
    개인용 모드(me.html)에서만 실행되고, 트레이너용 데이터(pt-log:v1)는 읽지도 쓰지도 않아요. */
 const catOfName = name => { for (const c of CATEGORIES) if ((CATALOG[c] || []).includes(name)) return c; return null; };
 function applyCatalog(){
   exercises = CATEGORIES.flatMap(cat => (CATALOG[cat] || []).map(name =>
     ({ id:`c:${name}`, name, cat, type: cat === CARDIO_CAT ? 'cardio' : 'strength' })));
+  saveExercises();
+  relinkSessions(sessions).forEach(s => db.put(s));
+  kv.set('listVersion', LIST_VERSION);
+}
+// 목록을 통째로 바꾼 뒤(v3)에 새로 생긴 운동은 더하기만 해요. 직접 넣거나 뺀 운동은 그대로 둬요.
+function addCatalogItems(from){
+  for (let v = from + 1; v <= LIST_VERSION; v++){
+    const add = LIST_ADDED[v] || {};
+    for (const cat in add) add[cat].forEach(name => {
+      if (!exercises.some(e => e.name === name))
+        exercises.push({ id:`c:${name}`, name, cat, type: cat === CARDIO_CAT ? 'cardio' : 'strength' });
+    });
+  }
   saveExercises();
   relinkSessions(sessions).forEach(s => db.put(s));
   kv.set('listVersion', LIST_VERSION);
@@ -1779,7 +1936,9 @@ $('introOk').onclick = () => { kv.set('intro', 1); closeSheet('introSheet'); };
   draftId = kv.get('draft');
   const saved = kv.get('exercises');
   if (Array.isArray(saved)) exercises = saved;
-  if (kv.get('listVersion') !== LIST_VERSION) applyCatalog();
+  const lv = kv.get('listVersion');
+  if (typeof lv !== 'number' || lv < 3) applyCatalog();
+  else if (lv < LIST_VERSION) addCatalogItems(lv);
   if (!kv.get('since')) kv.set('since', todayStr());
   rollover();
   renderToday();
